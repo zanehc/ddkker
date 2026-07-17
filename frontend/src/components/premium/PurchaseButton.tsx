@@ -30,10 +30,13 @@ type PayMethodOption = {
 
 /**
  * 결제수단 목록을 환경변수(채널 키)로부터 구성한다.
- *   - NEXT_PUBLIC_PORTONE_CHANNEL_KEY_CARD     → 신용카드(예: KG이니시스)
- *   - NEXT_PUBLIC_PORTONE_CHANNEL_KEY_EASYPAY  → 카카오페이 등 간편결제
+ *   - NEXT_PUBLIC_PORTONE_CHANNEL_KEY_CARD     → 신용카드
+ *   - NEXT_PUBLIC_PORTONE_CHANNEL_KEY_EASYPAY  → 간편결제
  *   - NEXT_PUBLIC_PORTONE_CHANNEL_KEY          → (구버전 호환) 간편결제로 취급
  * 설정된 채널이 2개면 사용자가 선택, 1개면 그대로 사용한다.
+ *
+ * KPN은 단일 채널이 카드·간편결제를 모두 처리하므로 두 변수에 같은 채널 키를 넣는다.
+ * (PG를 분리 운영할 때만 서로 다른 채널 키를 넣으면 된다.)
  */
 function getPayMethods(): PayMethodOption[] {
   const cardCh = process.env.NEXT_PUBLIC_PORTONE_CHANNEL_KEY_CARD;
@@ -45,7 +48,7 @@ function getPayMethods(): PayMethodOption[] {
   if (cardCh)
     methods.push({ key: "card", label: "신용카드", channelKey: cardCh, payMethod: "CARD" });
   if (easyCh)
-    methods.push({ key: "easypay", label: "카카오페이", channelKey: easyCh, payMethod: "EASY_PAY" });
+    methods.push({ key: "easypay", label: "간편결제", channelKey: easyCh, payMethod: "EASY_PAY" });
   return methods;
 }
 
@@ -98,7 +101,7 @@ export function PurchaseButton({
   async function handlePurchase() {
     setError(null);
 
-    // 이니시스 V2 일반결제는 구매자 휴대폰 번호가 필수다. (구글 로그인엔 없으므로 입력받음)
+    // 결제창 PG가 구매자 연락처를 요구할 수 있어 수집한다. (구글 로그인엔 없으므로 입력받음)
     const phoneNumber = phone.replace(/[^0-9]/g, "");
     if (phoneNumber.length < 10 || phoneNumber.length > 11) {
       setError("휴대폰 번호를 정확히 입력해 주세요. (숫자만, 예: 01012345678)");
@@ -114,7 +117,7 @@ export function PurchaseButton({
 
     setLoading(true);
     try {
-      // 이니시스 V2 일반결제 등은 구매자 이메일이 필수다. 세션에서 직접 확보(호출부 의존 X).
+      // 결제창 PG가 구매자 이메일을 요구한다. 세션에서 직접 확보(호출부 의존 X).
       const supabase = createClient();
       const {
         data: { user: authUser },
@@ -132,7 +135,8 @@ export function PurchaseButton({
       }
 
       const PortOne = await import("@portone/browser-sdk/v2");
-      const paymentId = `pay_${crypto.randomUUID()}`;
+      // KPN은 paymentId에 0-9a-zA-Z만 허용한다. 하이픈/언더스코어 금지.
+      const paymentId = `pay${crypto.randomUUID().replace(/-/g, "")}`;
 
       const response = await PortOne.requestPayment({
         storeId,
@@ -188,7 +192,7 @@ export function PurchaseButton({
         </div>
       )}
 
-      {/* 구매자 휴대폰 번호 (이니시스 V2 일반결제 필수) */}
+      {/* 구매자 휴대폰 번호 (결제창 PG 요구사항) */}
       <div className="mb-3">
         <input
           type="tel"
