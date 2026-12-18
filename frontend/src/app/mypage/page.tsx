@@ -4,6 +4,8 @@ import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LinkedAccounts } from "@/components/account/LinkedAccounts";
+import { BlockedUsers } from "@/components/account/BlockedUsers";
+import { blockedUserList } from "@/lib/moderation";
 import { kakaoConfigured } from "@/lib/auth/kakao";
 import { DeleteAccountSection } from "@/components/account/DeleteAccountSection";
 import { isNativeAppRequest } from "@/lib/server/app-context";
@@ -29,6 +31,20 @@ export default async function MyPage({
     .select("*")
     .eq("id", user.id)
     .single();
+
+  // 내가 차단한 사용자(차단 해제용)
+  const { data: blockRows } = await supabase
+    .from("user_blocks")
+    .select("blocked_id, created_at")
+    .eq("blocker_id", user.id);
+  const blocks = (blockRows ?? []) as { blocked_id: string; created_at: string }[];
+  const { data: blockedProfiles } = blocks.length
+    ? await supabase.from("profiles").select("id, display_name").in("id", blocks.map((b) => b.blocked_id))
+    : { data: [] };
+  const blockedUsers = blockedUserList(
+    blocks,
+    (blockedProfiles ?? []) as { id: string; display_name: string | null }[]
+  );
 
   type Purchased = {
     id: number;
@@ -285,6 +301,8 @@ export default async function MyPage({
               linkError={searchParams.link_error ?? null}
               linked={searchParams.linked ?? null}
             />
+
+            <BlockedUsers users={blockedUsers} />
 
             <DeleteAccountSection />
           </div>

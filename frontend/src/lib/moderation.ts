@@ -51,3 +51,14 @@ export async function getBlockedIds(
   const { data } = await supabase.from("user_blocks").select("blocked_id").eq("blocker_id", userId);
   return new Set(((data ?? []) as { blocked_id: string }[]).map((r) => r.blocked_id));
 }
+
+/** 마이페이지 '차단한 사용자' 목록: 최근에 차단한 사람이 위. 이름이 없어도 해제할 수 있게 남긴다. */
+export function blockedUserList(
+  blocks: { blocked_id: string; created_at: string }[],
+  profiles: { id: string; display_name: string | null }[]
+): { id: string; name: string }[] {
+  const names = new Map(profiles.map((p) => [p.id, p.display_name]));
+  return [...blocks]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((b) => ({ id: b.blocked_id, name: names.get(b.blocked_id)?.trim() || "이름 없는 사용자" }));
+}

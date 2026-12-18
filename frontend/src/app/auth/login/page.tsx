@@ -14,7 +14,7 @@ export const metadata = { title: "로그인 — 딸깍테크닉" };
 export default function LoginPage({
   searchParams,
 }: {
-  searchParams: { next?: string };
+  searchParams: { next?: string; error?: string };
 }) {
   const next = safeNext(searchParams.next);
   const inApp = isInAppBrowser(headers().get("user-agent"));
@@ -48,6 +48,12 @@ export default function LoginPage({
               {kakaoConfigured() ? "카카오·이메일" : "이메일"}로 로그인해 주세요.
             </p>
           </div>
+        )}
+
+        {searchParams.error && (
+          <p role="alert" className="mb-4 rounded-md border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+            로그인하지 못했습니다. 다시 시도해 주세요.
+          </p>
         )}
 
         <div className="flex flex-col gap-3">
