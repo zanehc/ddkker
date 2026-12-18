@@ -15,9 +15,6 @@
     --tabbar-h: calc(56px + var(--safe-bottom));
   }
 
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
 
   html {
     font-family: var(--font-hakgyoan), -apple-system, sans-serif;
@@ -26,6 +23,7 @@
     color: #141413;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -70,9 +68,13 @@
 }
 
 /* iOS Safari는 16px 미만 입력에 포커스하면 화면을 확대한다.
-   .text-sm 같은 유틸리티보다 우선하도록 !important 사용 */
-input,
-textarea,
-select {
-  font-size: 16px !important;
+   모바일에서만, 작은 크기 유틸리티(text-xs/text-sm/text-[1Npx])를 가진 입력만 16px로 올린다.
+   text-lg 등 더 큰 입력과 데스크톱은 그대로 둔다. */
+@media (max-width: 767px) {
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"]) {
+    font-size: max(16px, 1rem);
+  }
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"]):is(.text-xs, .text-sm, .text-base, [class*="text-[1"]) {
+    font-size: 16px !important;
+  }
 }
