@@ -11,7 +11,7 @@
 ### 핵심 원칙
 - **크림 캔버스 기반** (`#faf9f5`) — Claude.com과 동일하게 따뜻하고 에디토리얼한 느낌 유지
 - **인디고 시그니처** (`#5B4FD9`) — 코랄 대신 인디고로 고유 브랜드 구축. AI·자동화·창의성 연상
-- **한글 서체 적용** — Noto Serif KR (디스플레이 세리프) + Pretendard (본문 산세리프)
+- **한글 서체 적용** — 학교안심 알림장(HakgyoanSimAllimjang) 단일 서체 (R 400 / B 700)
 - **다크 네이비 코드카드** (`#181715`) — 실제 CLI 명령어·코드 모크업 카드로 강의 신뢰성 표현
 - **오빠두엑셀식 강의 구조** — 카테고리 탭 필터 + 강의 카드 그리드 + 커뮤니티 게시판
 
@@ -77,36 +77,35 @@
 
 | 역할 | 폰트 | 폴백 |
 |---|---|---|
-| 디스플레이 세리프 | **Noto Serif KR** (weight 400) | `"Noto Serif KR", "Noto Serif", Georgia, serif` |
-| 본문 산세리프 | **Pretendard** (weight 400–600) | `"Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif` |
+| 전체(sans·serif·display) | **HakgyoanSimAllimjang (학교안심 알림장)** R(400) / B(700) | `var(--font-hakgyoan), -apple-system, sans-serif` |
 | 코드 | **JetBrains Mono** | `"JetBrains Mono", "Fira Code", monospace` |
 
-> Noto Serif KR은 Google Fonts에서 무료 제공. Pretendard는 GitHub 릴리즈 또는 CDN.
-> 두 폰트 모두 한국어·영어 혼용 콘텐츠에 최적화.
+> `frontend/src/app/layout.tsx`에서 `next/font/local`로 `public/fonts/HakgyoanSimAllimjang-{R,B}.otf`를 로드하고 `--font-hakgyoan` 변수로 노출한다.
+> `tailwind.config.ts`의 `sans`/`serif`/`display` 패밀리는 모두 이 폰트를 가리킨다. JetBrains Mono는 globals.css에서 Google Fonts로 불러온다.
 
 ### 계층 구조
 
 | 토큰 | 크기 | 굵기 | 행간 | 자간 | 용도 |
 |---|---|---|---|---|---|
-| `display-xl` | 56px | 400 | 1.1 | -1.2px | 홈 H1 — Noto Serif KR |
-| `display-lg` | 44px | 400 | 1.15 | -0.8px | 섹션 헤드 — Noto Serif KR |
+| `display-xl` | 56px | 400 | 1.1 | -1.2px | 홈 H1 |
+| `display-lg` | 44px | 400 | 1.15 | -0.8px | 섹션 헤드 |
 | `display-md` | 34px | 400 | 1.2 | -0.4px | 서브 섹션 헤드, 멤버십 플랜명 |
 | `display-sm` | 26px | 400 | 1.25 | -0.2px | 가격, 콜아웃 헤드라인 |
-| `title-lg` | 20px | 600 | 1.35 | 0 | 카드 제목 강조 — Pretendard |
+| `title-lg` | 20px | 600 | 1.35 | 0 | 카드 제목 강조 |
 | `title-md` | 17px | 600 | 1.4 | 0 | 강의 카드 제목, 피처 카드 제목 |
 | `title-sm` | 15px | 600 | 1.4 | 0 | 자료실 항목, 리스트 레이블 |
-| `body-md` | 16px | 400 | 1.6 | 0 | 기본 본문 — Pretendard |
+| `body-md` | 16px | 400 | 1.6 | 0 | 기본 본문 |
 | `body-sm` | 14px | 400 | 1.6 | 0 | 푸터, 세부 설명 |
 | `caption` | 13px | 500 | 1.4 | 0 | 배지 레이블, 캡션 |
 | `caption-uppercase` | 12px | 600 | 1.4 | 1.2px | 카테고리 태그, "NEW", "FREE" 배지 |
 | `code` | 14px | 400 | 1.65 | 0 | 코드 블록 — JetBrains Mono |
-| `button` | 14px | 600 | 1.0 | 0.2px | 버튼 레이블 — Pretendard |
+| `button` | 14px | 600 | 1.0 | 0.2px | 버튼 레이블 |
 | `nav-link` | 14px | 500 | 1.4 | 0 | 네비게이션 메뉴 아이템 |
 
 ### 원칙
-- 디스플레이는 반드시 weight 400 (볼드 금지). 음수 자간(-0.2px ~ -1.2px)은 필수.
+- 디스플레이는 학교안심 알림장 B(700)(`.font-display`) 또는 R(400). 음수 자간(-0.2px ~ -1.2px)은 필수.
 - 본문은 400, 레이블·버튼은 500–600.
-- 한글 타이포에서 Noto Serif KR은 Copernicus와 유사한 에디토리얼 느낌 제공.
+- 손글씨풍 알림장 서체로 친근한 브랜드 톤을 만든다. 세리프 폰트는 사용하지 않는다.
 
 ---
 
@@ -160,7 +159,7 @@
 
 **button-primary**
 - 배경: `primary` (#5B4FD9), 텍스트: `on-primary` (흰색)
-- 폰트: `button` (Pretendard 14px/600), 패딩: 12px × 20px, 높이: 40px
+- 폰트: `button` (14px/600), 패딩: 12px × 20px, 높이: 40px
 - 보더 반지름: `rounded-md` (8px)
 - 호버: `primary-active` (#4338CA)
 
@@ -209,7 +208,7 @@
 - 무료 티어: 배경 `canvas`, `hairline` 보더
 - 프리미엄 티어 (featured): 배경 `surface-dark`, 텍스트 `on-dark` — 다크 서피스가 추천 티어 신호
 - 패딩: `spacing-xl`, `rounded-lg`
-- 플랜명 (`title-lg`) + 가격 (`display-sm`, Noto Serif KR!) + 기능 체크리스트 + CTA 버튼
+- 플랜명 (`title-lg`) + 가격 (`display-sm`) + 기능 체크리스트 + CTA 버튼
 
 **callout-card-indigo**
 - 배경: `primary` (#5B4FD9), 텍스트: `on-primary` (흰색), `rounded-lg`
@@ -252,7 +251,7 @@
 **cta-band-indigo**
 - 프리-풀터 CTA. 배경: `primary` (#5B4FD9), 텍스트: 흰색
 - 패딩: 64px, `rounded-lg`
-- H2 (`display-sm`, Noto Serif KR!) + 서브라인 + 크림 버튼
+- H2 (`display-sm`) + 서브라인 + 크림 버튼
 
 **cta-band-dark**
 - 개발자 페이지용 대안. 배경: `surface-dark`, `rounded-lg`, 패딩: 64px
@@ -274,7 +273,7 @@
 섹션 순서 리듬: **크림 → 소프트 → 카드 → 크림 → 다크 → 인디고 → 카드 → 다크 → 다크(풀터)**
 
 1. **히어로 밴드** (크림)
-   - H1: `"AI와 대화만으로 SaaS를 만든다"` (`display-xl`, Noto Serif KR)
+   - H1: `"AI와 대화만으로 SaaS를 만든다"` (`display-xl`)
    - 서브: `"코드 한 줄 없이 바이브코딩으로 24시간 자동화봇과 실전 SaaS를 구축하는 강의"` (`body-md`)
    - CTA: [무료 강의 시작하기] (`button-primary`) + [멤버십 보기] (`button-secondary`)
    - 우측: `code-window-card` — Claude CLI 명령어 + 자동화 파이프라인 다이어그램
@@ -473,11 +472,27 @@
 
 ---
 
+## Mobile & App
+
+웹 앱화(Plan A)에서 추가된 규칙. 값은 실제 코드 기준.
+
+- **하단 탭바** (`components/layout/BottomTabBar.tsx`, `md:hidden`): 홈 `/` · 강의 `/courses` · 내 강의실 `/classroom` · 커뮤니티 `/community` · 마이 `/mypage`. `/auth/*`, 레슨 재생 페이지, `/admin*`에서는 숨김(`isTabBarHidden`).
+- **z-index 레이어**: 탭바 50 / 헤더·드로어·시트 60 / 모달 70.
+- **safe-area 변수** (`globals.css` `:root`): `--safe-top: env(safe-area-inset-top, 0px)`, `--safe-bottom: env(safe-area-inset-bottom, 0px)`, `--tabbar-h: calc(56px + var(--safe-bottom))`. 탭바가 보이는 화면은 이 값만큼 하단 여백을 둔다.
+- **모바일 입력 16px**: 767px 이하에서 클래스 없는 input/textarea/select는 `:where()`(specificity 0)로 16px, `text-xs/sm/base` 입력은 `!important`로 16px 강제(iOS 확대 방지). `text-lg` 이상은 유지.
+- **터치 영역 44px 이상**: 아이콘 버튼·햄버거 등은 `w-11 h-11`(44px) 이상.
+- **네비 브레이크포인트**: 데스크톱 상단 네비는 `lg`(1024px) 이상, 그 미만은 햄버거 + 전체화면 메뉴(z-60). 탭바는 `md`(768px) 미만.
+- **ResponsiveTable** (`components/ui/ResponsiveTable.tsx`): `md` 이상은 표, 미만은 카드(`primary` 열이 카드 제목). 관리자 화면에서 사용.
+- **앱 모드**: 요청 UA에 `DdkkerApp`이 있으면 `<html>`에 `data-app="1"`과 `is-native-app` 클래스가 붙는다. 앱에서는 가격·구매 버튼·`/premium` 링크를 노출하지 않으며 `/premium*`은 `/courses`로 리다이렉트.
+- **오버레이 닫기 이벤트**: 시트·모달은 `window`의 `ddkker:close-overlay` 이벤트를 수신해 닫힌다(예: `CurriculumSheet`). 네이티브 뒤로가기 등에서 이 이벤트를 발생시킨다.
+
+---
+
 ## Do's and Don'ts
 
 ### Do
 - 모든 페이지에 크림 캔버스 앵커. 순백색 금지.
-- Noto Serif KR로 모든 디스플레이 헤드라인. 음수 자간 필수.
+- 모든 디스플레이 헤드라인에 학교안심 알림장. 음수 자간 필수.
 - `primary` 인디고는 주요 CTA 버튼과 풀블리드 콜아웃에만 사용.
 - `code-window-card`로 실제 CLI 명령어·코드를 보여줄 것. 추상적인 마케팅 일러스트 금지.
 - 크림 피처카드 ↔ 다크 코드카드 교대 배치 — 페이싱 리듬 유지.
@@ -486,7 +501,7 @@
 
 ### Don't
 - 쿨 그레이나 순백색 배경 금지. 크림(`#faf9f5`)이 브랜드.
-- 세리프 디스플레이 볼드(700) 금지. Noto Serif KR은 weight 400 유지.
+- 학교안심 알림장 외 다른 폰트(세리프 포함) 도입 금지. 코드는 JetBrains Mono만 허용.
 - 인디고를 장식용으로 곳곳에 뿌리지 말 것. CTA·콜아웃에만 진하게.
 - 연속된 두 섹션에 동일 서피스 모드 금지.
 - 코드 블록 내부 줄바꿈 금지 — 가로 스크롤로 처리.
