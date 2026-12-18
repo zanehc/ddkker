@@ -16,7 +16,20 @@ CREATE UNIQUE INDEX IF NOT EXISTS profiles_kakao_id_key ON profiles(kakao_id);
 
 -- provider CHECK 교체. handle_new_user()가 넣는 값은 meta.provider 또는 기본 'google'
 -- (이메일 가입도 meta.provider가 없으면 'google'로 들어감) → 모두 허용 집합에 포함.
-ALTER TABLE profiles DROP CONSTRAINT IF EXISTS profiles_provider_check;
+-- 기존 CHECK 이름과 무관하게 provider 컬럼에 걸린 CHECK를 모두 제거 후 재생성.
+DO $$
+DECLARE r record;
+BEGIN
+  FOR r IN
+    SELECT c.conname FROM pg_constraint c
+    WHERE c.conrelid = 'public.profiles'::regclass
+      AND c.contype = 'c'
+      AND c.conkey = ARRAY[(SELECT attnum FROM pg_attribute
+                            WHERE attrelid = 'public.profiles'::regclass AND attname = 'provider')]
+  LOOP
+    EXECUTE format('ALTER TABLE public.profiles DROP CONSTRAINT %I', r.conname);
+  END LOOP;
+END $$;
 ALTER TABLE profiles
   ADD CONSTRAINT profiles_provider_check
   CHECK (provider IN ('google','kakao','email','apple'));
@@ -33,7 +46,8 @@ FROM (
   ORDER BY u.raw_user_meta_data->>'kakao_id', u.created_at
 ) src
 WHERE p.id = src.id
-  AND p.kakao_id IS NULL;
+  AND p.kakao_id IS NULL
+  AND NOT EXISTS (SELECT 1 FROM profiles x WHERE x.kakao_id = src.kakao_id);
 
 -- 2) find_user_id_by_email ---------------------------------------------------
 CREATE OR REPLACE FUNCTION find_user_id_by_email(p_email text)
@@ -50,17 +64,45 @@ GRANT EXECUTE ON FUNCTION find_user_id_by_email(text) TO service_role;
 -- 3) 탈퇴 시 기록 보존 --------------------------------------------------------
 -- payments
 ALTER TABLE payments ALTER COLUMN user_id DROP NOT NULL;
-ALTER TABLE payments DROP CONSTRAINT IF EXISTS payments_user_id_fkey;
-ALTER TABLE payments
-  ADD CONSTRAINT payments_user_id_fkey
-  FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL;
 
 -- enrollments (UNIQUE(user_id, course_id)는 NULL 중복 허용이라 유지)
 ALTER TABLE enrollments ALTER COLUMN user_id DROP NOT NULL;
-ALTER TABLE enrollments DROP CONSTRAINT IF EXISTS enrollments_user_id_fkey;
-ALTER TABLE enrollments
-  ADD CONSTRAINT enrollments_user_id_fkey
-  FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL;
+
+-- user_id FK를 이름과 무관하게 모두 제거 후 SET NULL FK로 재생성, 결과 검증.
+DO $$
+DECLARE r record; t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['payments','enrollments'] LOOP
+    FOR r IN
+      SELECT c.conname FROM pg_constraint c
+      WHERE c.conrelid = format('public.%I', t)::regclass
+        AND c.contype = 'f'
+        AND c.conkey = ARRAY[(SELECT attnum FROM pg_attribute
+                              WHERE attrelid = format('public.%I', t)::regclass AND attname = 'user_id')]
+    LOOP
+      EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT %I', t, r.conname);
+    END LOOP;
+    EXECUTE format(
+      'ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE SET NULL',
+      t, t || '_user_id_fkey');
+  END LOOP;
+
+  -- 검증: 각 테이블의 user_id FK가 정확히 1개이고 ON DELETE SET NULL('n')이어야 함
+  FOREACH t IN ARRAY ARRAY['payments','enrollments'] LOOP
+    IF (SELECT count(*) FROM pg_constraint c
+        WHERE c.conrelid = format('public.%I', t)::regclass AND c.contype = 'f'
+          AND c.conkey = ARRAY[(SELECT attnum FROM pg_attribute
+                                WHERE attrelid = format('public.%I', t)::regclass AND attname = 'user_id')]
+          AND c.confdeltype = 'n') <> 1
+       OR (SELECT count(*) FROM pg_constraint c
+        WHERE c.conrelid = format('public.%I', t)::regclass AND c.contype = 'f'
+          AND c.conkey = ARRAY[(SELECT attnum FROM pg_attribute
+                                WHERE attrelid = format('public.%I', t)::regclass AND attname = 'user_id')]) <> 1
+    THEN
+      RAISE EXCEPTION '011: %.user_id FK is not a single ON DELETE SET NULL constraint', t;
+    END IF;
+  END LOOP;
+END $$;
 
 -- 커뮤니티: FK는 이미 SET NULL이나 NOT NULL이 충돌하므로 해제
 ALTER TABLE posts           ALTER COLUMN user_id DROP NOT NULL;
