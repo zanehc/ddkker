@@ -1,5 +1,6 @@
 import { getKakaoLoginUrl } from "@/lib/auth/kakao";
 import { NextRequest, NextResponse } from "next/server";
+import { safeNext } from "@/lib/auth/redirect";
 import crypto from "crypto";
 
 /**
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
   });
 
   // next 파라미터 저장 (로그인 후 돌아갈 경로)
-  const next = request.nextUrl.searchParams.get("next") ?? "/";
+  const next = safeNext(request.nextUrl.searchParams.get("next"));
   response.cookies.set("kakao_oauth_next", next, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

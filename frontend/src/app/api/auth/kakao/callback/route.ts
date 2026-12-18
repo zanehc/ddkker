@@ -1,4 +1,6 @@
 import { exchangeKakaoCode } from "@/lib/auth/kakao";
+import { findKakaoUserId, type KakaoLookupDb } from "@/lib/auth/kakao-account";
+import { safeNext } from "@/lib/auth/redirect";
 import { adminClient } from "@/lib/server/admin-client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -13,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   // state 쿠키 검증 (CSRF 방지)
   const savedState = request.cookies.get("kakao_oauth_state")?.value;
-  const next = request.cookies.get("kakao_oauth_next")?.value ?? "/";
+  const next = safeNext(request.cookies.get("kakao_oauth_next")?.value);
 
   if (!code || !state || state !== savedState) {
     return NextResponse.redirect(`${origin}/?error=kakao_state_mismatch`);
@@ -30,16 +32,27 @@ export async function GET(request: NextRequest) {
     // 내부 이메일: 실제 이메일이 없으면 가짜 이메일 사용
     const internalEmail = kakaoEmail ?? `kakao_${kakaoId}@ddkker.local`;
 
-    // service role로 기존 사용자 조회 또는 생성
-    const { data: existingUsers } = await adminClient.auth.admin.listUsers();
-    const existingUser = existingUsers?.users?.find(
-      (u) => u.email === internalEmail
+    // 기존 사용자 조회: kakao_id 우선, 이메일 RPC 폴백 (listUsers 사용 안 함)
+    const existingId = await findKakaoUserId(
+      adminClient as unknown as KakaoLookupDb,
+      kakaoId,
+      internalEmail
     );
 
     let userId: string;
+    let loginEmail = internalEmail;
 
-    if (existingUser) {
-      userId = existingUser.id;
+    if (existingId) {
+      userId = existingId;
+      const { data: existing } = await adminClient.auth.admin.getUserById(userId);
+      if (existing?.user?.email) loginEmail = existing.user.email;
+
+      // kakao_id가 비어 있으면 채움 (표시 이름·아바타는 덮어쓰지 않음)
+      await adminClient
+        .from("profiles")
+        .update({ kakao_id: kakaoId, provider: "kakao" })
+        .eq("id", userId)
+        .is("kakao_id", null);
     } else {
       // 신규 사용자 생성
       const { data: newUser, error: createError } =
@@ -59,34 +72,35 @@ export async function GET(request: NextRequest) {
       }
 
       userId = newUser.user.id;
+
+      await adminClient.from("profiles").upsert(
+        {
+          id: userId,
+          display_name: displayName,
+          avatar_url: avatarUrl,
+          provider: "kakao",
+          kakao_id: kakaoId,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "id" }
+      );
     }
 
-    // 프로필 upsert
-    await adminClient.from("profiles").upsert(
-      {
-        id: userId,
-        display_name: displayName,
-        avatar_url: avatarUrl,
-        provider: "kakao",
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" }
-    );
-
-    // 매직 링크로 세션 생성 (service role로 토큰 발급)
+    // 매직 링크 토큰 발급 (service role)
     const { data: sessionData, error: sessionError } =
       await adminClient.auth.admin.generateLink({
         type: "magiclink",
-        email: internalEmail,
+        email: loginEmail,
       });
 
-    if (sessionError || !sessionData) {
+    const tokenHash = sessionData?.properties?.hashed_token;
+    if (sessionError || !tokenHash) {
       throw new Error("세션 생성 실패");
     }
 
     // 쿠키 정리 후 리다이렉트
     const response = NextResponse.redirect(
-      `${origin}/auth/callback?code=${encodeURIComponent(sessionData.properties?.hashed_token ?? "")}&next=${encodeURIComponent(next)}`
+      `${origin}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=${encodeURIComponent(next)}`
     );
 
     response.cookies.delete("kakao_oauth_state");
