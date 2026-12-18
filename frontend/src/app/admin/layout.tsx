@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/server/authz";
 import Link from "next/link";
+import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
 
 const ADMIN_NAV = [
   { label: "대시보드", href: "/admin" },
@@ -21,9 +22,10 @@ export default async function AdminLayout({
   return (
     <div className="min-h-screen bg-surface-soft">
       {/* 관리자 헤더 */}
-      <div className="bg-surface-dark text-on-dark px-6 py-3">
+      <div className="bg-surface-dark text-on-dark px-4 md:px-6 py-2 md:py-3">
         <div className="max-w-[1400px] mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
+            <AdminMobileNav items={ADMIN_NAV} />
             <Link
               href="/"
               className="flex items-center gap-1.5 text-on-dark font-semibold text-sm"
@@ -33,16 +35,16 @@ export default async function AdminLayout({
             </Link>
             <span className="text-on-dark-soft text-sm">/ 관리자</span>
           </div>
-          <Link href="/" className="text-on-dark-soft text-sm hover:text-on-dark transition-colors">
+          <Link href="/" className="inline-flex items-center min-h-[44px] text-on-dark-soft text-sm hover:text-on-dark transition-colors">
             사이트 보기 →
           </Link>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 py-8">
+      <div className="max-w-[1400px] mx-auto px-4 md:px-6 py-6 md:py-8">
         <div className="flex gap-8">
-          {/* 사이드바 */}
-          <aside className="w-48 flex-shrink-0">
+          {/* 사이드바 (md 이상) */}
+          <aside className="hidden md:block w-48 flex-shrink-0">
             <nav className="space-y-1">
               {ADMIN_NAV.map((item) => (
                 <Link

@@ -20,7 +20,7 @@ export function Button({
     "inline-flex items-center justify-center font-semibold rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
 
   const sizes = {
-    md: "h-10 px-5 text-sm",
+    md: "h-11 md:h-10 px-5 text-sm",
     lg: "h-12 px-7 text-base",
   };
 

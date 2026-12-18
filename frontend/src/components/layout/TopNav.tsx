@@ -102,7 +102,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
         </Link>
 
         {/* 데스크톱 네비게이션 (한 줄 고정) */}
-        <nav className="hidden md:flex items-center gap-0.5 flex-nowrap">
+        <nav className="hidden lg:flex items-center gap-0.5 flex-nowrap">
           {navLinks.map((link) =>
             link.href === "/youtube" ? (
               <Link
@@ -134,7 +134,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
         </nav>
 
         {/* 우측 액션 — 데스크톱 */}
-        <div className="hidden md:flex items-center gap-4 shrink-0">
+        <div className="hidden lg:flex items-center gap-4 shrink-0">
           {user ? (
             <div className="relative" ref={menuRef}>
               {/* 트리거: 아바타 원형 버튼만 (클릭 시 드롭다운) */}
@@ -220,7 +220,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
         {/* 햄버거 버튼 — 모바일 */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2 rounded-md hover:bg-surface-soft transition-colors"
+          className="lg:hidden flex flex-col justify-center items-center gap-1.5 w-11 h-11 -mr-2 rounded-md hover:bg-surface-soft transition-colors"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
           aria-expanded={mobileOpen}
@@ -248,7 +248,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
             {navLinks.map((link) => (
               <Link

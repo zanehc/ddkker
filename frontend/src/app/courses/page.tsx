@@ -50,7 +50,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[1200px] mx-auto px-6 py-16">
+      <div className="max-w-[1200px] mx-auto px-6 py-10 md:py-16">
         {/* 헤더 */}
         <div className="mb-10">
           <h1 className="text-display-lg font-bold text-ink mb-3">
@@ -68,7 +68,7 @@ export default async function CoursesPage({ searchParams }: PageProps) {
               <Link
                 key={cat}
                 href={cat === "all" ? "/courses" : `/courses?category=${cat}`}
-                className={`px-4 py-2 rounded-pill text-sm font-medium border transition-colors ${
+                className={`inline-flex items-center min-h-[44px] px-4 rounded-pill text-sm font-medium border transition-colors ${
                   activeCategory === cat
                     ? "bg-primary text-white border-primary"
                     : "bg-canvas text-muted border-hairline hover:border-primary/40 hover:text-ink"

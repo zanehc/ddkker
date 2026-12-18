@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/server/authz";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { adminClient } from "@/lib/server/admin-client";
 import { revalidatePath } from "next/cache";
 
@@ -125,7 +126,7 @@ export default async function AdminMembersPage() {
           </div>
           <div className="md:col-span-2 flex justify-end">
             <button type="submit"
-              className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
+              className="min-h-[44px] md:min-h-0 px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
               멤버십 부여
             </button>
           </div>
@@ -137,64 +138,55 @@ export default async function AdminMembersPage() {
         <h2 className="text-title-md font-semibold text-ink mb-4">
           멤버십 목록 ({typedMemberships.length})
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-hairline text-left text-muted">
-                <th className="pb-3 pr-4">사용자</th>
-                <th className="pb-3 pr-4">티어</th>
-                <th className="pb-3 pr-4">상태</th>
-                <th className="pb-3 pr-4">만료일</th>
-                <th className="pb-3 pr-4">출처</th>
-                <th className="pb-3">작업</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline-soft">
-              {typedMemberships.map((m) => (
-                <tr key={m.id}>
-                  <td className="py-3 pr-4">
-                    <div>
-                      <p className="font-medium text-ink">
-                        {m.profiles?.display_name ?? "이름 없음"}
-                      </p>
-                      <p className="text-xs text-muted font-mono">{m.user_id.slice(0, 8)}...</p>
-                    </div>
-                  </td>
-                  <td className="py-3 pr-4">
-                    <span className="px-2 py-0.5 rounded-pill text-xs font-semibold uppercase bg-primary/10 text-primary">
-                      {m.tier}
-                    </span>
-                  </td>
-                  <td className="py-3 pr-4">
-                    <span className={`px-2 py-0.5 rounded-pill text-xs font-semibold uppercase ${
-                      m.status === "active"
-                        ? "bg-success/10 text-success"
-                        : "bg-surface-card text-muted"
-                    }`}>
-                      {m.status}
-                    </span>
-                  </td>
-                  <td className="py-3 pr-4 text-muted text-xs">
-                    {m.expires_at
-                      ? new Date(m.expires_at).toLocaleDateString("ko-KR")
-                      : "영구"}
-                  </td>
-                  <td className="py-3 pr-4 text-muted text-xs">{m.source}</td>
-                  <td className="py-3">
-                    {m.status === "active" && (
-                      <form action={revokeMembership.bind(null, m.id, m.user_id)}>
-                        <button type="submit"
-                          className="text-xs text-red-500 hover:text-red-700 font-medium transition-colors">
-                          취소
-                        </button>
-                      </form>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          emptyMessage="멤버십이 없습니다."
+          columns={[
+            { key: "user", label: "사용자", primary: true },
+            { key: "tier", label: "티어" },
+            { key: "status", label: "상태" },
+            { key: "expires", label: "만료일" },
+            { key: "source", label: "출처" },
+            { key: "action", label: "작업" },
+          ]}
+          rows={typedMemberships.map((m) => ({
+            id: m.id,
+            cells: {
+              user: (
+                <div>
+                  <p className="font-medium text-ink">{m.profiles?.display_name ?? "이름 없음"}</p>
+                  <p className="text-xs text-muted font-mono">{m.user_id.slice(0, 8)}...</p>
+                </div>
+              ),
+              tier: (
+                <span className="px-2 py-0.5 rounded-pill text-xs font-semibold uppercase bg-primary/10 text-primary">
+                  {m.tier}
+                </span>
+              ),
+              status: (
+                <span className={`px-2 py-0.5 rounded-pill text-xs font-semibold uppercase ${
+                  m.status === "active" ? "bg-success/10 text-success" : "bg-surface-card text-muted"
+                }`}>
+                  {m.status}
+                </span>
+              ),
+              expires: (
+                <span className="text-muted text-xs">
+                  {m.expires_at ? new Date(m.expires_at).toLocaleDateString("ko-KR") : "영구"}
+                </span>
+              ),
+              source: <span className="text-muted text-xs">{m.source}</span>,
+              action:
+                m.status === "active" ? (
+                  <form action={revokeMembership.bind(null, m.id, m.user_id)}>
+                    <button type="submit"
+                      className="min-h-[44px] px-3 text-xs text-red-500 hover:text-red-700 font-medium transition-colors">
+                      취소
+                    </button>
+                  </form>
+                ) : null,
+            },
+          }))}
+        />
       </section>
     </div>
   );

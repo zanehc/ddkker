@@ -112,8 +112,8 @@ export default async function CourseDetailPage({ params }: PageProps) {
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[1200px] mx-auto px-6 py-16">
-        <div className="grid lg:grid-cols-3 gap-12">
+      <div className="max-w-[1200px] mx-auto px-6 py-10 md:py-16">
+        <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
           {/* 좌측: 강의 정보 */}
           <div className="lg:col-span-2">
             {/* 브레드크럼 */}
@@ -122,7 +122,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                 무료강의
               </a>
               <span>/</span>
-              <span className="text-ink">{course.title}</span>
+              <span className="text-ink truncate min-w-0">{course.title}</span>
             </div>
 
             {/* 배지 */}
@@ -142,7 +142,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
             </div>
 
             {/* 제목 */}
-            <h1 className="text-display-md font-bold text-ink mb-4">
+            <h1 className="text-display-md font-bold text-ink mb-4 break-words">
               {course.title}
             </h1>
 
@@ -223,14 +223,14 @@ export default async function CourseDetailPage({ params }: PageProps) {
                       <Link
                         key={lesson.id}
                         href={`/courses/${course.slug}/lessons/${lesson.id}`}
-                        className="flex items-center gap-4 px-5 py-4 bg-canvas hover:bg-surface-soft transition-colors"
+                        className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 min-h-[56px] bg-canvas hover:bg-surface-soft transition-colors"
                       >
                         {rowInner}
                       </Link>
                     ) : (
                       <div
                         key={lesson.id}
-                        className="flex items-center gap-4 px-5 py-4 bg-canvas"
+                        className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4 min-h-[56px] bg-canvas"
                       >
                         {rowInner}
                       </div>
@@ -242,8 +242,8 @@ export default async function CourseDetailPage({ params }: PageProps) {
           </div>
 
           {/* 우측: 사이드바 */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-24 bg-surface-soft border border-hairline rounded-xl p-6">
+          <div className="lg:col-span-1 order-first lg:order-none">
+            <div className="lg:sticky lg:top-24 bg-surface-soft border border-hairline rounded-xl p-6">
               <div className="space-y-4 mb-6 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-muted">수업 수</span>

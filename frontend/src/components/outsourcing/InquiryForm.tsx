@@ -104,7 +104,7 @@ export function InquiryForm({ initialName, initialEmail, initialSource }: Props)
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[800px] mx-auto px-6 py-16">
+      <div className="max-w-[800px] mx-auto px-6 py-10 md:py-16">
         <div className="mb-8">
           <Link
             href="/outsourcing"
@@ -280,12 +280,12 @@ export function InquiryForm({ initialName, initialEmail, initialSource }: Props)
 
           {/* 개인정보 동의 */}
           <div className="bg-surface-soft border border-hairline rounded-xl px-4 py-4">
-            <label className="flex items-start gap-3 cursor-pointer">
+            <label className="flex items-start gap-3 cursor-pointer min-h-[44px]">
               <input
                 type="checkbox"
                 checked={privacyAck}
                 onChange={(e) => setPrivacyAck(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-primary"
+                className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
               />
               <span className="text-sm text-ink leading-relaxed">
                 <span className="font-medium">[필수]</span> 상담을 위한 개인정보(이름·이메일·연락처·의뢰 내용) 수집·이용에 동의합니다.
@@ -303,13 +303,14 @@ export function InquiryForm({ initialName, initialEmail, initialSource }: Props)
             </div>
           )}
 
-          <div className="flex gap-3 justify-end">
-            <Button type="button" variant="secondary" onClick={() => router.back()}>
+          <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => router.back()}>
               취소
             </Button>
             <Button
               type="submit"
               variant="primary"
+              className="w-full sm:w-auto"
               disabled={isLoading || !title.trim() || !description.trim() || !privacyAck}
             >
               {isLoading ? "접수 중..." : "의뢰 접수하기"}

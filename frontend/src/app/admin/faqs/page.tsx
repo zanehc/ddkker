@@ -87,7 +87,7 @@ export default async function AdminFaqsPage() {
               className="w-full px-3 py-2 border border-hairline rounded-lg text-sm text-ink bg-canvas resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
               placeholder="답변을 입력하세요" />
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-muted mb-1">카테고리</label>
               <select name="category"
@@ -107,7 +107,7 @@ export default async function AdminFaqsPage() {
           </div>
           <div className="flex justify-end">
             <button type="submit"
-              className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
+              className="min-h-[44px] md:min-h-0 px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
               FAQ 등록
             </button>
           </div>
@@ -122,7 +122,7 @@ export default async function AdminFaqsPage() {
         <div className="space-y-3">
           {(faqs ?? []).map((faq) => (
             <div key={faq.id} className="border border-hairline rounded-lg p-4">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-ink mb-1">{faq.question}</p>
                   <p className="text-xs text-muted line-clamp-2">{faq.answer}</p>
@@ -139,17 +139,17 @@ export default async function AdminFaqsPage() {
                   {/* 정렬 순서 수정 */}
                   <form action={updateFaqOrderAction.bind(null, faq.id)} className="flex items-center gap-1">
                     <input name="new_order" type="number" defaultValue={faq.sort_order}
-                      className="w-16 px-2 py-1 border border-hairline rounded text-xs text-ink bg-canvas focus:outline-none"
+                      className="w-20 min-h-[44px] md:min-h-0 px-2 py-1 border border-hairline rounded text-xs text-ink bg-canvas focus:outline-none"
                     />
                     <button type="submit"
-                      className="text-xs text-primary hover:underline">
+                      className="min-h-[44px] px-2 text-xs text-primary hover:underline">
                       저장
                     </button>
                   </form>
                   {/* 공개/비공개 토글 */}
                   <form action={toggleFaqPublished.bind(null, faq.id, faq.published)}>
                     <button type="submit"
-                      className={`px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
+                      className={`min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
                         faq.published
                           ? "bg-success/10 text-success hover:bg-red-100 hover:text-red-600"
                           : "bg-surface-card text-muted hover:bg-success/10 hover:text-success"

@@ -145,7 +145,7 @@ export default async function AdminReportsPage({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <h1 className="text-display-md font-serif text-ink">신고 관리</h1>
         <div className="flex gap-2 text-sm">
           <Link

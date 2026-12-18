@@ -58,9 +58,9 @@ export default async function CommunityPage({ searchParams }: PageProps) {
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[1000px] mx-auto px-6 py-16">
+      <div className="max-w-[1000px] mx-auto px-6 py-10 md:py-16">
         {/* 헤더 */}
-        <div className="flex items-end justify-between mb-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
           <div>
             <h1 className="text-display-lg font-bold text-ink mb-2">
               커뮤니티
@@ -86,7 +86,7 @@ export default async function CommunityPage({ searchParams }: PageProps) {
             <Link
               key={board}
               href={board === "all" ? "/community" : `/community?board=${board}`}
-              className={`px-4 py-2 rounded-pill text-sm font-medium border transition-colors ${
+              className={`inline-flex items-center min-h-[44px] px-4 rounded-pill text-sm font-medium border transition-colors ${
                 activeBoard === board
                   ? "bg-primary text-white border-primary"
                   : "bg-canvas text-muted border-hairline hover:border-primary/40 hover:text-ink"

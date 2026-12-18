@@ -1,3 +1,4 @@
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 import { requireAdmin } from "@/lib/server/authz";
 import { adminClient } from "@/lib/server/admin-client";
 import { deleteR2Object } from "@/lib/server/r2";
@@ -138,93 +139,70 @@ export default async function AdminResourcesPage() {
         <h2 className="text-title-md font-semibold text-ink mb-4">
           자료 목록 ({resources?.length ?? 0})
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-hairline text-left text-muted">
-                <th className="pb-3 pr-4">제목</th>
-                <th className="pb-3 pr-4">카테고리</th>
-                <th className="pb-3 pr-4">유형</th>
-                <th className="pb-3 pr-4">용량</th>
-                <th className="pb-3 pr-4">티어</th>
-                <th className="pb-3 pr-4">다운로드</th>
-                <th className="pb-3 pr-4">등록일</th>
-                <th className="pb-3 pr-4">공개</th>
-                <th className="pb-3">삭제</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline-soft">
-              {(resources ?? []).map((resource) => (
-                <tr key={resource.id}>
-                  <td className="py-3 pr-4 font-medium text-ink max-w-[220px] truncate">
-                    {resource.title}
-                  </td>
-                  <td className="py-3 pr-4 text-muted">{resource.category ?? "-"}</td>
-                  <td className="py-3 pr-4 font-mono text-xs text-muted uppercase">
-                    {resource.file_type ?? "-"}
-                  </td>
-                  <td className="py-3 pr-4 text-muted">
-                    {formatBytes(resource.file_size_bytes)}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <span
-                      className={`px-2 py-0.5 rounded-pill text-xs font-semibold ${
-                        resource.tier === "free"
-                          ? "bg-success/10 text-success"
-                          : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {resource.tier === "free" ? "무료" : "프리미엄"}
-                    </span>
-                  </td>
-                  <td className="py-3 pr-4 text-muted">
-                    {resource.download_count.toLocaleString()}
-                  </td>
-                  <td className="py-3 pr-4 text-muted whitespace-nowrap">
-                    {new Date(resource.created_at).toLocaleDateString("ko-KR")}
-                  </td>
-                  <td className="py-3 pr-4">
-                    <form
-                      action={toggleResourcePublished.bind(
-                        null,
-                        resource.id,
-                        resource.published
-                      )}
-                    >
-                      <button
-                        type="submit"
-                        className={`px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
-                          resource.published
-                            ? "bg-success/10 text-success hover:bg-amber-100 hover:text-amber-700"
-                            : "bg-surface-card text-muted hover:bg-success/10 hover:text-success"
-                        }`}
-                      >
-                        {resource.published ? "공개" : "비공개"}
-                      </button>
-                    </form>
-                  </td>
-                  <td className="py-3">
-                    <form action={deleteResource.bind(null, resource.id)}>
-                      <button
-                        type="submit"
-                        className="px-3 py-1 rounded-pill text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
-                      >
-                        삭제
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-              {(!resources || resources.length === 0) && (
-                <tr>
-                  <td colSpan={9} className="py-8 text-center text-muted">
-                    등록된 자료가 없습니다. 위에서 파일을 업로드하세요.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        <ResponsiveTable
+          emptyMessage="등록된 자료가 없습니다. 위에서 파일을 업로드하세요."
+          columns={[
+            { key: "title", label: "제목", primary: true },
+            { key: "category", label: "카테고리" },
+            { key: "type", label: "유형" },
+            { key: "size", label: "용량" },
+            { key: "tier", label: "티어" },
+            { key: "downloads", label: "다운로드" },
+            { key: "created", label: "등록일" },
+            { key: "published", label: "공개" },
+            { key: "delete", label: "삭제" },
+          ]}
+          rows={(resources ?? []).map((resource) => ({
+            id: resource.id,
+            cells: {
+              title: <span className="font-medium text-ink block md:max-w-[220px] md:truncate">{resource.title}</span>,
+              category: <span className="text-muted">{resource.category ?? "-"}</span>,
+              type: <span className="font-mono text-xs text-muted uppercase">{resource.file_type ?? "-"}</span>,
+              size: <span className="text-muted">{formatBytes(resource.file_size_bytes)}</span>,
+              tier: (
+                <span
+                  className={`px-2 py-0.5 rounded-pill text-xs font-semibold ${
+                    resource.tier === "free"
+                      ? "bg-success/10 text-success"
+                      : "bg-primary/10 text-primary"
+                  }`}
+                >
+                  {resource.tier === "free" ? "무료" : "프리미엄"}
+                </span>
+              ),
+              downloads: <span className="text-muted">{resource.download_count.toLocaleString()}</span>,
+              created: (
+                <span className="text-muted whitespace-nowrap">
+                  {new Date(resource.created_at).toLocaleDateString("ko-KR")}
+                </span>
+              ),
+              published: (
+                <form action={toggleResourcePublished.bind(null, resource.id, resource.published)}>
+                  <button
+                    type="submit"
+                    className={`min-h-[44px] md:min-h-0 min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
+                      resource.published
+                        ? "bg-success/10 text-success hover:bg-amber-100 hover:text-amber-700"
+                        : "bg-surface-card text-muted hover:bg-success/10 hover:text-success"
+                    }`}
+                  >
+                    {resource.published ? "공개" : "비공개"}
+                  </button>
+                </form>
+              ),
+              delete: (
+                <form action={deleteResource.bind(null, resource.id)}>
+                  <button
+                    type="submit"
+                    className="min-h-[44px] md:min-h-0 min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                  >
+                    삭제
+                  </button>
+                </form>
+              ),
+            },
+          }))}
+        />
       </section>
     </div>
   );

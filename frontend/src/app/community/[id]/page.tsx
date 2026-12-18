@@ -81,7 +81,7 @@ export default async function PostDetailPage({ params }: PageProps) {
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[800px] mx-auto px-6 py-16">
+      <div className="max-w-[800px] mx-auto px-6 py-10 md:py-16">
         {/* 브레드크럼 */}
         <div className="flex items-center gap-2 text-sm text-muted mb-8">
           <Link href="/community" className="hover:text-primary transition-colors">
@@ -102,7 +102,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         {/* 게시글 헤더 */}
         <div className="mb-8">
           <div className="flex items-start justify-between gap-2">
-            <h1 className="text-display-sm font-bold text-ink mb-4">
+            <h1 className="text-display-sm font-bold text-ink mb-4 break-words min-w-0">
               {post.title}
             </h1>
             <ReportBlockMenu
@@ -121,7 +121,7 @@ export default async function PostDetailPage({ params }: PageProps) {
 
         {/* 게시글 내용 */}
         <div className="border-t border-b border-hairline py-8 mb-8">
-          <div className="text-body leading-relaxed whitespace-pre-wrap">
+          <div className="text-body leading-relaxed whitespace-pre-wrap break-words">
             {post.content}
           </div>
         </div>
@@ -163,7 +163,7 @@ export default async function PostDetailPage({ params }: PageProps) {
                       />
                     </span>
                   </div>
-                  <p className="text-sm text-body leading-relaxed whitespace-pre-wrap">
+                  <p className="text-sm text-body leading-relaxed whitespace-pre-wrap break-words">
                     {comment.content}
                   </p>
                 </div>
@@ -190,7 +190,7 @@ export default async function PostDetailPage({ params }: PageProps) {
         <div className="mt-10 pt-6 border-t border-hairline">
           <Link
             href="/community"
-            className="text-sm text-muted hover:text-primary transition-colors"
+            className="inline-flex items-center min-h-[44px] text-sm text-muted hover:text-primary transition-colors"
           >
             ← 목록으로 돌아가기
           </Link>

@@ -4,6 +4,7 @@ import { SOURCE_LABELS, STATUS_LABELS } from "@/lib/inquiry";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
 import type { InquirySource, InquiryStatus } from "@/types";
 import Link from "next/link";
+import { ResponsiveTable } from "@/components/ui/ResponsiveTable";
 
 export const revalidate = 0;
 
@@ -208,38 +209,31 @@ export default async function AdminDashboard() {
         {premiumSales.length === 0 ? (
           <p className="text-muted text-sm py-6 text-center">프리미엄 강의가 없습니다.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-muted border-b border-hairline">
-                  <th className="py-2 font-medium">강의</th>
-                  <th className="py-2 font-medium text-right">가격</th>
-                  <th className="py-2 font-medium text-right">판매</th>
-                  <th className="py-2 font-medium text-right">매출</th>
-                  <th className="py-2 font-medium text-center w-16">상태</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-hairline">
-                {premiumSales.map((c) => (
-                  <tr key={c.id}>
-                    <td className="py-2.5 pr-3">
-                      <span className="font-medium text-ink line-clamp-1">{c.title}</span>
-                    </td>
-                    <td className="py-2.5 text-right text-muted tabular-nums">{won(c.price)}</td>
-                    <td className="py-2.5 text-right font-semibold text-ink tabular-nums">{c.sold}건</td>
-                    <td className="py-2.5 text-right font-semibold text-primary tabular-nums">{won(c.revenue)}</td>
-                    <td className="py-2.5 text-center">
-                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-pill ${
-                        c.published ? "bg-success/10 text-success" : "bg-surface-card text-muted"
-                      }`}>
-                        {c.published ? "공개" : "비공개"}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveTable
+            columns={[
+              { key: "title", label: "강의", primary: true },
+              { key: "price", label: "가격", align: "right" },
+              { key: "sold", label: "판매", align: "right" },
+              { key: "revenue", label: "매출", align: "right" },
+              { key: "status", label: "상태", align: "center" },
+            ]}
+            rows={premiumSales.map((c) => ({
+              id: c.id,
+              cells: {
+                title: <span className="font-medium text-ink line-clamp-2 md:line-clamp-1">{c.title}</span>,
+                price: <span className="text-muted tabular-nums">{won(c.price)}</span>,
+                sold: <span className="font-semibold text-ink tabular-nums">{c.sold}건</span>,
+                revenue: <span className="font-semibold text-primary tabular-nums">{won(c.revenue)}</span>,
+                status: (
+                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-pill ${
+                    c.published ? "bg-success/10 text-success" : "bg-surface-card text-muted"
+                  }`}>
+                    {c.published ? "공개" : "비공개"}
+                  </span>
+                ),
+              },
+            }))}
+          />
         )}
       </section>
 

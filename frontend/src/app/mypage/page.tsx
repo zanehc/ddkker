@@ -211,14 +211,14 @@ export default async function MyPage({
                       {isExpired(c.expires_at) ? (
                         isApp ? null : <Link
                           href={`/premium`}
-                          className="shrink-0 py-2 px-3 bg-surface-soft text-muted text-xs font-semibold rounded-md border border-hairline hover:text-ink transition-colors"
+                          className="shrink-0 inline-flex items-center min-h-[44px] px-3 bg-surface-soft text-muted text-xs font-semibold rounded-md border border-hairline hover:text-ink transition-colors"
                         >
                           재구매
                         </Link>
                       ) : (
                         <Link
                           href={`/courses/${c.slug}`}
-                          className="shrink-0 py-2 px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
+                          className="shrink-0 inline-flex items-center min-h-[44px] px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
                         >
                           수강하기
                         </Link>
@@ -233,7 +233,7 @@ export default async function MyPage({
                   </p>
                   {!isApp && <Link
                     href="/premium"
-                    className="inline-block py-2.5 px-4 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
+                    className="inline-flex items-center min-h-[44px] px-4 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
                   >
                     프리미엄 강의 보러가기
                   </Link>}
@@ -270,7 +270,7 @@ export default async function MyPage({
                 </Link>
                 <div className="p-4 bg-canvas border border-hairline rounded-md flex justify-between items-center text-sm text-body">
                   <span>고객 문의 (FAQ)</span>
-                  <Link href="/faq" className="text-primary hover:underline text-xs">
+                  <Link href="/faq" className="inline-flex items-center min-h-[44px] pl-3 text-primary hover:underline text-xs">
                     이동하기
                   </Link>
                 </div>
