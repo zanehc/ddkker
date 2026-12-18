@@ -5,6 +5,10 @@ import { notFound } from "next/navigation";
 import { LessonComments } from "@/components/lessons/LessonComments";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
 import { isNativeAppRequest } from "@/lib/server/app-context";
+import { getAdjacentLessons } from "@/lib/lesson-nav";
+import { LessonNav } from "@/components/lessons/LessonNav";
+import { LessonPlayer } from "@/components/lessons/LessonPlayer";
+import { CurriculumSheet } from "@/components/lessons/CurriculumSheet";
 
 export const dynamic = "force-dynamic";
 
@@ -114,7 +118,31 @@ export default async function LessonWatchPage({ params }: PageProps) {
     );
   }
 
-  const hasVideo = !!lesson.video_url;
+  // 목차 + 진도 (lesson_progress 미적용/오류 시 빈 값으로 처리)
+  const { data: siblingRows } = await adminClient
+    .from("lessons")
+    .select("id, title, sort_order, tier")
+    .eq("course_id", course.id)
+    .eq("published", true)
+    .order("sort_order", { ascending: true });
+  const siblings = siblingRows ?? [];
+  let completedIds = new Set<number>();
+  if (user) {
+    const { data: prog } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", user.id)
+      .in("lesson_id", siblings.map((l) => l.id));
+    completedIds = new Set((prog ?? []).map((p) => p.lesson_id as number));
+  }
+  const { prev, next } = getAdjacentLessons(siblings, lessonId);
+  const courseOpen = course.tier === "free" || enrolled || isAdmin;
+  const curriculumItems = siblings.map((l) => ({
+    id: l.id,
+    title: l.title as string,
+    completed: completedIds.has(l.id),
+    locked: !(l.tier === "free" || courseOpen),
+  }));
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -127,23 +155,19 @@ export default async function LessonWatchPage({ params }: PageProps) {
         )}
 
         {/* 영상 영역 */}
-        <div className="aspect-video w-full rounded-xl overflow-hidden bg-ink/90 mb-8 flex items-center justify-center">
-          {hasVideo ? (
-            // 영상 호스팅 확정 전: 연결된 video_url을 직접 재생.
-            // (Cloudflare Stream/R2 서명 등으로 추후 교체 예정)
-            // eslint-disable-next-line jsx-a11y/media-has-caption
-            <video
-              controls
-              controlsList="nodownload"
-              className="w-full h-full"
-              src={lesson.video_url as string}
-            />
-          ) : (
-            <div className="text-center text-white/70">
-              <div className="text-2xl mb-2">🎬</div>
-              <p className="text-sm">영상 준비중입니다.</p>
-            </div>
-          )}
+        <LessonPlayer
+          lessonId={lesson.id}
+          videoUrl={(lesson.video_url as string | null) ?? null}
+          loggedIn={!!user}
+          initialCompleted={completedIds.has(lesson.id)}
+        />
+
+        <div className="flex justify-end mb-2">
+          <CurriculumSheet
+            courseSlug={course.slug}
+            currentId={lesson.id}
+            items={curriculumItems}
+          />
         </div>
 
         {/* 강의 노트 */}
@@ -155,6 +179,12 @@ export default async function LessonWatchPage({ params }: PageProps) {
             </div>
           </section>
         )}
+
+        <LessonNav
+          courseSlug={course.slug}
+          prev={prev ? { id: prev.id, title: prev.title as string } : null}
+          next={next ? { id: next.id, title: next.title as string } : null}
+        />
 
         {/* 댓글/대댓글 */}
         <section className="border-t border-hairline pt-8">

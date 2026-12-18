@@ -5,6 +5,8 @@ import Link from "next/link";
 import { getCourseThumbnail } from "@/lib/course-thumbnails";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
 import { isNativeAppRequest } from "@/lib/server/app-context";
+import { adminClient } from "@/lib/server/admin-client";
+import { pickContinueLesson, progressPercent } from "@/lib/lesson-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +64,23 @@ export default async function ClassroomPage() {
     .order("sort_order", { ascending: true });
 
   const typedCourses = (courses || []) as Course[];
+
+  // 진도: 공개 레슨(adminClient로 메타만) + 내 완료 기록 (lesson_progress 미적용 시 빈 값)
+  const { data: allLessons } = await adminClient
+    .from("lessons")
+    .select("id, course_id, sort_order")
+    .eq("published", true);
+  const lessonsByCourse = new Map<number, { id: number; sort_order: number }[]>();
+  for (const l of allLessons ?? []) {
+    const arr = lessonsByCourse.get(l.course_id as number) ?? [];
+    arr.push({ id: l.id as number, sort_order: l.sort_order as number });
+    lessonsByCourse.set(l.course_id as number, arr);
+  }
+  const { data: progRows } = await supabase
+    .from("lesson_progress")
+    .select("lesson_id")
+    .eq("user_id", user.id);
+  const completedIds = new Set((progRows ?? []).map((p) => p.lesson_id as number));
 
   // 카테고리 매핑 한글 명칭
   const categoryNames: Record<string, string> = {
@@ -126,6 +145,12 @@ export default async function ClassroomPage() {
                 isPremium ||
                 enrolledIds.has(course.id);
               const thumbnailUrl = getCourseThumbnail(course);
+              const courseLessons = lessonsByCourse.get(course.id) ?? [];
+              const doneCount = courseLessons.filter((l) => completedIds.has(l.id)).length;
+              const percent = progressPercent(courseLessons.length, doneCount);
+              const continueLesson = hasAccess
+                ? pickContinueLesson(courseLessons, completedIds)
+                : null;
               const linkHref = hasAccess
                 ? `/courses/${course.slug}`
                 : isApp
@@ -203,7 +228,33 @@ export default async function ClassroomPage() {
                       {course.description || "이 강의에 대한 설명이 아직 준비되지 않았습니다."}
                     </p>
 
+                    {hasAccess && courseLessons.length > 0 && (
+                      <div className="mb-4">
+                        <div className="flex justify-between text-[11px] text-muted mb-1">
+                          <span>진도 {doneCount}/{courseLessons.length}</span>
+                          <span>{percent}%</span>
+                        </div>
+                        <div
+                          className="h-1.5 w-full rounded bg-surface-soft overflow-hidden"
+                          role="progressbar"
+                          aria-valuenow={percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        >
+                          <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+                        </div>
+                      </div>
+                    )}
+
                     {/* 액션 버튼 */}
+                    {continueLesson && (
+                      <Link
+                        href={`/courses/${course.slug}/lessons/${continueLesson.id}`}
+                        className="w-full mb-2 inline-flex items-center justify-center min-h-[44px] px-4 text-xs font-semibold text-center rounded bg-primary text-white hover:bg-primary-active transition-colors"
+                      >
+                        {doneCount > 0 && doneCount < courseLessons.length ? "이어보기" : "시작하기"}
+                      </Link>
+                    )}
                     <Link
                       href={linkHref}
                       className={`w-full py-2.5 px-4 text-xs font-semibold text-center rounded transition-colors ${
