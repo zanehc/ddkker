@@ -76,6 +76,10 @@ const config: CapacitorConfig = {
       providers: { google: false, apple: true, facebook: false, twitter: false },
       logLevel: 1,
     },
+    // 푸시: 앱을 보고 있을 때도 알림을 띄운다(배너·소리·배지).
+    FirebaseMessaging: {
+      presentationOptions: ['badge', 'sound', 'alert'],
+    },
     Keyboard: {
       resize: 'native',
       resizeOnFullScreen: true,

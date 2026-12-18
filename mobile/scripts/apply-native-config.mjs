@@ -83,6 +83,33 @@ if (existsSync(plistPath)) {
     /(\n\t\t\t\tCODE_SIGN_STYLE = Automatic;)/g,
     `\n\t\t\t\tCODE_SIGN_ENTITLEMENTS = App/App.entitlements;$1${TEAM ? `\n\t\t\t\tDEVELOPMENT_TEAM = ${TEAM};` : ''}`
   );
+
+  // 푸시(Firebase) 설정 파일을 앱 번들에 넣는다. 파일은 git 에 없다(Firebase 콘솔에서 받는다) —
+  // 있을 때만 프로젝트에 등록하고, 없으면 등록을 지워 빌드가 깨지지 않게 한다(그 빌드는 푸시가 안 된다).
+  const FB_REF = 'DD4B0001FEDC1A000F3C39B1';
+  const FB_BUILD = 'DD4B0002FEDC1A000F3C39B1';
+  pbx = pbx.replace(new RegExp(`\\n[^\\n]*(?:${FB_REF}|${FB_BUILD})[^\\n]*`, 'g'), '');
+  if (existsSync(join(root, 'ios/App/App/GoogleService-Info.plist'))) {
+    pbx = pbx
+      .replace(
+        '/* End PBXBuildFile section */',
+        `\t\t${FB_BUILD} /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ${FB_REF} /* GoogleService-Info.plist */; };\n/* End PBXBuildFile section */`
+      )
+      .replace(
+        '/* End PBXFileReference section */',
+        `\t\t${FB_REF} /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };\n/* End PBXFileReference section */`
+      )
+      .replace(
+        /(\n\t\t\t\t[0-9A-F]+ \/\* Info\.plist \*\/,)/,
+        `$1\n\t\t\t\t${FB_REF} /* GoogleService-Info.plist */,`
+      )
+      .replace(
+        /(\n\t\t\t\t[0-9A-F]+ \/\* config\.xml in Resources \*\/,)/,
+        `$1\n\t\t\t\t${FB_BUILD} /* GoogleService-Info.plist in Resources */,`
+      );
+  } else {
+    console.warn('주의: ios/App/App/GoogleService-Info.plist 가 없습니다 — 이 빌드는 푸시 알림이 동작하지 않습니다.');
+  }
   write(pbxPath, pbx);
   console.log('iOS 설정 완료');
 }
