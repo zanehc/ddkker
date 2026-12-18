@@ -29,11 +29,16 @@ export function LessonComments({
   lessonId,
   canComment,
   currentUserId,
+  isApp = false,
 }: {
   lessonId: number;
   canComment: boolean;
   currentUserId: string | null;
+  isApp?: boolean;
 }) {
+  const noPermissionMsg = isApp
+    ? "수강 중인 회원만 댓글을 작성할 수 있습니다."
+    : "이 강의를 구매한 회원만 댓글을 작성할 수 있습니다.";
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState("");
@@ -77,7 +82,7 @@ export function LessonComments({
     if (insErr) {
       setError(
         insErr.code === "42501"
-          ? "이 강의를 구매한 회원만 댓글을 작성할 수 있습니다."
+          ? noPermissionMsg
           : "댓글 등록에 실패했습니다."
       );
       return;
@@ -199,7 +204,7 @@ export function LessonComments({
         </div>
       ) : (
         <p className="mb-6 text-sm text-muted bg-surface-soft border border-hairline rounded-md px-4 py-3">
-          이 강의를 구매한 회원만 댓글을 작성할 수 있습니다.
+          {noPermissionMsg}
         </p>
       )}
 

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
 import { Footer } from "@/components/layout/Footer";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 const hakgyoan = localFont({
   src: [
@@ -35,12 +36,17 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const isApp = isNativeAppRequest();
   return (
-    <html lang="ko" className={hakgyoan.variable}>
+    <html
+      lang="ko"
+      className={isApp ? `${hakgyoan.variable} is-native-app` : hakgyoan.variable}
+      {...(isApp ? { "data-app": "1" } : {})}
+    >
       <body className="bg-canvas text-ink antialiased" style={{ fontFamily: "var(--font-hakgyoan), -apple-system, sans-serif" }}>
-        <TopNav />
+        <TopNav isApp={isApp} />
         {children}
-        <Footer />
+        <Footer isApp={isApp} />
       </body>
     </html>
   );

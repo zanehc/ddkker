@@ -3,10 +3,12 @@ import { isUserAdmin } from "@/lib/server/authz";
 import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
 
 export default async function MyPage() {
+  const isApp = isNativeAppRequest();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -74,7 +76,7 @@ export default async function MyPage() {
         <div className="mb-10 text-center md:text-left">
           <h1 className="text-display-sm font-serif text-ink mb-2">마이페이지</h1>
           <p className="text-muted text-sm font-sans">
-            계정 정보와 구매한 강의를 확인하세요.
+            {isApp ? "계정 정보와 수강 중인 강의를 확인하세요." : "계정 정보와 구매한 강의를 확인하세요."}
           </p>
         </div>
 
@@ -196,12 +198,12 @@ export default async function MyPage() {
                             : isExpired(c.expires_at)
                               ? `${new Date(c.expires_at!).toLocaleDateString("ko-KR")} 만료됨`
                               : c.expires_at
-                                ? `${new Date(c.granted_at).toLocaleDateString("ko-KR")} 구매 · ${new Date(c.expires_at).toLocaleDateString("ko-KR")}까지 (${daysLeft(c.expires_at)}일 남음)`
-                                : `${new Date(c.granted_at).toLocaleDateString("ko-KR")} 구매 · 무기한 수강`}
+                                ? `${new Date(c.granted_at).toLocaleDateString("ko-KR")} ${isApp ? "수강 시작" : "구매"} · ${new Date(c.expires_at).toLocaleDateString("ko-KR")}까지 (${daysLeft(c.expires_at)}일 남음)`
+                                : `${new Date(c.granted_at).toLocaleDateString("ko-KR")} ${isApp ? "수강 시작" : "구매"} · 무기한 수강`}
                         </p>
                       </div>
                       {isExpired(c.expires_at) ? (
-                        <Link
+                        isApp ? null : <Link
                           href={`/premium`}
                           className="shrink-0 py-2 px-3 bg-surface-soft text-muted text-xs font-semibold rounded-md border border-hairline hover:text-ink transition-colors"
                         >
@@ -221,14 +223,14 @@ export default async function MyPage() {
               ) : (
                 <div className="text-center py-8">
                   <p className="text-muted text-sm mb-4">
-                    아직 구매한 프리미엄 강의가 없습니다.
+                    {isApp ? "수강 중인 프리미엄 강의가 없습니다." : "아직 구매한 프리미엄 강의가 없습니다."}
                   </p>
-                  <Link
+                  {!isApp && <Link
                     href="/premium"
                     className="inline-block py-2.5 px-4 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
                   >
                     프리미엄 강의 보러가기
-                  </Link>
+                  </Link>}
                 </div>
               )}
             </div>

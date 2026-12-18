@@ -7,10 +7,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Course } from "@/types";
 import { getCourseThumbnail } from "@/lib/course-thumbnails";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
+  const isApp = isNativeAppRequest();
   const supabase = createClient();
   const { data: latestCourses } = await supabase
     .from("courses")
@@ -25,7 +27,7 @@ export default async function HomePage() {
   return (
     <main>
       {/* 히어로 */}
-      <HeroBand />
+      <HeroBand isApp={isApp} />
 
       {/* 피처 카드 */}
       <FeatureCards />
@@ -131,13 +133,15 @@ export default async function HomePage() {
             <Button href="/courses" variant="secondary" size="lg">
               무료 강의 보기
             </Button>
-            <Button
-              href="/premium"
-              variant="secondary-dark"
-              size="lg"
-            >
-              프리미엄 강의 보기
-            </Button>
+            {!isApp && (
+              <Button
+                href="/premium"
+                variant="secondary-dark"
+                size="lg"
+              >
+                프리미엄 강의 보기
+              </Button>
+            )}
           </div>
         </div>
       </section>

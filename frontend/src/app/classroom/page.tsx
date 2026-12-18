@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getCourseThumbnail } from "@/lib/course-thumbnails";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ type Course = {
 export default async function ClassroomPage() {
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
+  const isApp = isNativeAppRequest();
 
   if (!user) {
     redirect("/auth/login?next=/classroom");
@@ -99,7 +101,7 @@ export default async function ClassroomPage() {
                 {isAdmin ? "관리자" : isPremium ? "프리미엄회원" : "일반회원"}
               </span>
             </div>
-            {!isAdmin && !isPremium && (
+            {!isApp && !isAdmin && !isPremium && (
               <Link
                 href="/premium"
                 className="py-1.5 px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
@@ -126,7 +128,9 @@ export default async function ClassroomPage() {
               const thumbnailUrl = getCourseThumbnail(course);
               const linkHref = hasAccess
                 ? `/courses/${course.slug}`
-                : `/premium?ref=classroom&course=${course.slug}`;
+                : isApp
+                  ? `/courses/${course.slug}`
+                  : `/premium?ref=classroom&course=${course.slug}`;
 
               return (
                 <div
@@ -164,7 +168,7 @@ export default async function ClassroomPage() {
                             d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                           />
                         </svg>
-                        <span className="text-xs font-semibold tracking-wider">프리미엄 전용</span>
+                        <span className="text-xs font-semibold tracking-wider">{isApp ? "수강 계정 필요" : "프리미엄 전용"}</span>
                       </div>
                     )}
 
@@ -208,7 +212,7 @@ export default async function ClassroomPage() {
                           : "bg-primary text-white hover:bg-primary-active"
                       }`}
                     >
-                      {hasAccess ? "강의 시청하기" : "프리미엄에서 구매하기"}
+                      {hasAccess ? "강의 시청하기" : isApp ? "강의 보기" : "프리미엄에서 구매하기"}
                     </Link>
                   </div>
                 </div>

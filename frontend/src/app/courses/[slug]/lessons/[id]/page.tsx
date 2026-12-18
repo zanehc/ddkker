@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonComments } from "@/components/lessons/LessonComments";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
 
@@ -80,15 +81,33 @@ export default async function LessonWatchPage({ params }: PageProps) {
           <div className="border border-hairline rounded-xl p-12 text-center bg-surface-soft">
             <div className="text-3xl mb-3">🔒</div>
             <h1 className="text-title-lg font-bold text-ink mb-2">{lesson.title}</h1>
-            <p className="text-muted text-sm mb-6">
-              이 수업은 강의를 구매한 회원만 시청할 수 있습니다.
-            </p>
-            <Link
-              href="/premium"
-              className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
-            >
-              프리미엄에서 구매하기
-            </Link>
+            {isNativeAppRequest() ? (
+              <>
+                <p className="text-muted text-sm mb-6">
+                  수강 중인 계정으로 로그인하면 시청할 수 있습니다.
+                </p>
+                {!user && (
+                  <Link
+                    href={`/auth/login?next=${encodeURIComponent(`/courses/${course.slug}/lessons/${lessonId}`)}`}
+                    className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
+                  >
+                    로그인
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-muted text-sm mb-6">
+                  이 수업은 강의를 구매한 회원만 시청할 수 있습니다.
+                </p>
+                <Link
+                  href="/premium"
+                  className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
+                >
+                  프리미엄에서 구매하기
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </main>
@@ -143,6 +162,7 @@ export default async function LessonWatchPage({ params }: PageProps) {
             lessonId={lesson.id}
             canComment={canComment}
             currentUserId={user?.id ?? null}
+            isApp={isNativeAppRequest()}
           />
         </section>
       </div>

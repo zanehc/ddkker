@@ -1,7 +1,7 @@
 import { CodeWindow } from "@/components/ui/CodeWindow";
 import { Button } from "@/components/ui/Button";
 
-export function HeroBand() {
+export function HeroBand({ isApp = false }: { isApp?: boolean }) {
   return (
     <section className="bg-canvas py-20 md:py-28 overflow-hidden">
       <div className="max-w-[1200px] mx-auto px-6">
@@ -25,9 +25,11 @@ export function HeroBand() {
               <Button href="/courses" variant="primary" size="lg">
                 무료 강의 시작하기
               </Button>
-              <Button href="/premium" variant="secondary" size="lg">
-                프리미엄 강의 보기
-              </Button>
+              {!isApp && (
+                <Button href="/premium" variant="secondary" size="lg">
+                  프리미엄 강의 보기
+                </Button>
+              )}
             </div>
           </div>
 

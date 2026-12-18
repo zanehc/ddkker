@@ -11,6 +11,8 @@ type Props = {
   userId: string | null;
   /** 보유 수강권(active) course_id 목록 */
   enrolledCourseIds: number[];
+  /** 앱(WebView)에서는 아무것도 렌더하지 않는다 */
+  isApp?: boolean;
 };
 
 /**
@@ -19,7 +21,8 @@ type Props = {
  * sort_order가 가장 앞선 강의를 플래그십으로 강조한다.
  * CTA는 PurchaseButton이 상태별(미로그인/미구매/구매완료)로 처리한다.
  */
-export function PremiumCourses({ courses, userId, enrolledCourseIds }: Props) {
+export function PremiumCourses({ courses, userId, enrolledCourseIds, isApp = false }: Props) {
+  if (isApp) return null;
   const enrolled = new Set(enrolledCourseIds);
   if (courses.length === 0) {
     return (

@@ -9,6 +9,7 @@ import type { Course } from "@/types";
 import type { Metadata } from "next";
 import { getCourseThumbnail } from "@/lib/course-thumbnails";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 interface PageProps {
   params: { slug: string };
@@ -44,6 +45,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
   if (!courseData) notFound();
 
   const course = courseData as Course;
+  const isApp = isNativeAppRequest();
   const thumbnailUrl = getCourseThumbnail(course);
 
   // 현재 사용자 + 수강권/관리자 여부 (수업 클릭 가능 판정)
@@ -207,7 +209,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
                             </span>
                           ) : !lessonUnlocked ? (
                             <span className="text-xs font-medium text-primary">
-                              🔒 구매 필요
+                              {isApp ? "🔒 수강 계정 필요" : "🔒 구매 필요"}
                             </span>
                           ) : (
                             <span className="text-xs font-semibold text-primary">
@@ -277,7 +279,28 @@ export default async function CourseDetailPage({ params }: PageProps) {
               </div>
 
               <div className="space-y-3">
-                {course.tier === "premium" ? (
+                {course.tier === "premium" && isApp ? (
+                  <>
+                    {!user && (
+                      <Button
+                        href={`/auth/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                        variant="primary"
+                        size="lg"
+                        className="w-full"
+                      >
+                        로그인
+                      </Button>
+                    )}
+                    {!courseUnlocked && (
+                      <p className="text-sm text-muted text-center">
+                        수강 중인 계정으로 로그인하면 시청할 수 있습니다.
+                      </p>
+                    )}
+                    <Button href="/courses" variant="secondary" size="md" className="w-full">
+                      무료 강의 보기
+                    </Button>
+                  </>
+                ) : course.tier === "premium" ? (
                   <>
                     <Button href="/premium" variant="primary" size="lg" className="w-full">
                       프리미엄에서 구매하기

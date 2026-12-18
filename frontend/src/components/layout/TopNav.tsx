@@ -37,7 +37,10 @@ function toNavUser(user: User | null): NavUser | null {
  * 인증 상태는 클라이언트에서 onAuthStateChange로 구독한다.
  * (layout에서 서버 cookies()를 읽으면 ISR 페이지가 동적 렌더링으로 바뀌므로 클라에서 처리)
  */
-export function TopNav() {
+export function TopNav({ isApp = false }: { isApp?: boolean }) {
+  const navLinks = isApp
+    ? NAV_LINKS.filter((l) => l.href !== "/premium")
+    : NAV_LINKS;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
@@ -98,7 +101,7 @@ export function TopNav() {
 
         {/* 데스크톱 네비게이션 (한 줄 고정) */}
         <nav className="hidden md:flex items-center gap-0.5 flex-nowrap">
-          {NAV_LINKS.map((link) =>
+          {navLinks.map((link) =>
             link.href === "/youtube" ? (
               <Link
                 key={link.href}
@@ -245,7 +248,7 @@ export function TopNav() {
       {mobileOpen && (
         <div className="md:hidden fixed inset-0 top-16 bg-canvas z-40 overflow-y-auto">
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

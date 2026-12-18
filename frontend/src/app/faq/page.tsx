@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 import type { Faq } from "@/types";
 
 export const revalidate = 3600;
@@ -21,13 +22,19 @@ const CATEGORY_LABELS: Record<FaqCategory, string> = {
 
 import Link from "next/link";
 
+const PURCHASE_RE = /(₩|\d[\d,]*\s*원|구매|결제|가격|요금|환불|멤버십|프리미엄|\/premium)/;
+
 interface PageProps {
   searchParams: { category?: string };
 }
 
 export default async function FaqPage({ searchParams }: PageProps) {
   const supabase = createClient();
-  const activeCategory = (searchParams.category ?? "all") as FaqCategory;
+  const isApp = isNativeAppRequest();
+  const requested = (searchParams.category ?? "all") as FaqCategory;
+  // 앱에서는 멤버십(구매) 카테고리를 숨긴다
+  const activeCategory: FaqCategory =
+    isApp && requested === "membership" ? "all" : requested;
 
   let query = supabase
     .from("faqs")
@@ -40,7 +47,18 @@ export default async function FaqPage({ searchParams }: PageProps) {
   }
 
   const { data: faqData } = await query;
-  const faqs: Faq[] = (faqData ?? []) as Faq[];
+  const allFaqs: Faq[] = (faqData ?? []) as Faq[];
+  // 앱에서는 가격·구매·결제 안내 항목을 제외한다
+  const faqs = isApp
+    ? allFaqs.filter(
+        (f) =>
+          f.category !== "membership" &&
+          !PURCHASE_RE.test(`${f.question} ${f.answer}`)
+      )
+    : allFaqs;
+  const categoryKeys = (Object.keys(CATEGORY_LABELS) as FaqCategory[]).filter(
+    (c) => !(isApp && c === "membership")
+  );
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -61,7 +79,7 @@ export default async function FaqPage({ searchParams }: PageProps) {
 
         {/* 카테고리 탭 */}
         <div className="flex flex-wrap gap-2 justify-center mb-10">
-          {(Object.keys(CATEGORY_LABELS) as FaqCategory[]).map((cat) => (
+          {categoryKeys.map((cat) => (
             <Link
               key={cat}
               href={cat === "all" ? "/faq" : `/faq?category=${cat}`}
