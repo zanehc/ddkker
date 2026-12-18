@@ -70,7 +70,7 @@ export default async function ResourcesPage({ searchParams }: PageProps) {
           </h1>
           <p className="text-muted text-lg">
             강의에서 사용한 소스코드, 템플릿, 가이드를 다운로드하세요.
-            프리미엄 자료는 멤버십이 필요합니다.
+            {!isApp && " 프리미엄 자료는 멤버십이 필요합니다."}
           </p>
         </div>
 

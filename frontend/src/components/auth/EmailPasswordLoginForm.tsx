@@ -48,7 +48,7 @@ export function EmailPasswordLoginForm({ next = "/" }: { next?: string }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           className="w-full h-12 rounded-md border border-hairline bg-white px-4 text-sm text-ink outline-none transition-colors placeholder:text-muted-soft focus:border-primary"
-          placeholder="admin@ddkker.com"
+          placeholder="name@example.com"
           required
         />
       </div>
