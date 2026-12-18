@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/admin-client", () => ({ adminClient: {} }));
 
-import { buildFcmMessage, commentPush, inquiryPush, sendPush } from "./push";
+import { buildFcmMessage, commentPush, defaultCredentials, inquiryPush, pushConfigured, sendPush } from "./push";
 
 const NOTE = { title: "새 댓글: 제목", body: "본문", path: "/community/7" };
 
@@ -156,5 +156,44 @@ describe("알림 문구", () => {
       body: "외주 의뢰 상태가 '상담 중'(으)로 바뀌었습니다",
       path: "/mypage",
     });
+  });
+});
+
+describe("발송 자격 (키 파일 또는 키 없는 제휴)", () => {
+  const GCP = {
+    GCP_PROJECT_ID: "proj-1",
+    GCP_PROJECT_NUMBER: "1",
+    GCP_WORKLOAD_IDENTITY_POOL_ID: "vercel",
+    GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID: "vercel",
+    GCP_SERVICE_ACCOUNT_EMAIL: "push@proj-1.iam.gserviceaccount.com",
+  };
+
+  it("아무 설정도 없으면 발송 설정이 없는 것으로 본다", async () => {
+    expect(pushConfigured({})).toBe(false);
+    expect(await defaultCredentials({ env: {}, oidcToken: async () => "t" })).toBeNull();
+  });
+
+  it("제휴 설정만 있어도 발송 설정이 있는 것으로 본다", () => {
+    expect(pushConfigured(GCP)).toBe(true);
+    expect(pushConfigured({ FCM_SERVICE_ACCOUNT_JSON: "{}" })).toBe(true);
+  });
+
+  it("제휴 설정이면 Vercel 토큰으로 접근 토큰을 받고, 만료 전에는 다시 받지 않는다", async () => {
+    const seen: string[] = [];
+    const exchange = vi.fn(async (oidc: string) => {
+      seen.push(oidc);
+      return { accessToken: "sa-token", expiresAt: Date.now() + 3600_000 };
+    });
+    const deps = { env: GCP, oidcToken: async () => "vercel-oidc", exchange };
+    expect(await defaultCredentials(deps)).toEqual({ projectId: "proj-1", accessToken: "sa-token" });
+    expect(await defaultCredentials(deps)).toEqual({ projectId: "proj-1", accessToken: "sa-token" });
+    expect(exchange).toHaveBeenCalledTimes(1);
+    expect(seen).toEqual(["vercel-oidc"]);
+  });
+
+  it("Vercel 밖(토큰 없음)이면 조용히 건너뛴다", async () => {
+    const exchange = vi.fn();
+    expect(await defaultCredentials({ env: { ...GCP, GCP_PROJECT_ID: "proj-2" }, oidcToken: async () => null, exchange })).toBeNull();
+    expect(exchange).not.toHaveBeenCalled();
   });
 });

@@ -1,12 +1,15 @@
 import "server-only";
 import crypto from "crypto";
 import { adminClient } from "@/lib/server/admin-client";
+import { federatedAccessToken, federationConfig, vercelOidcToken } from "@/lib/server/gcp-federation";
 
 /**
  * 앱 푸시 알림 — Firebase Cloud Messaging(HTTP v1). iOS 도 FCM 이 APNs 로 넘겨 준다.
  *
- * 환경변수 FCM_SERVICE_ACCOUNT_JSON: Firebase 서비스 계정 키 JSON 내용 그대로.
- * 설정이 없으면 발송은 조용히 건너뛴다(웹만 쓰는 환경·테스트).
+ * 발송 자격은 둘 중 하나로 얻는다.
+ *   - 키 없는 제휴(권장): GCP_* 환경변수 — Vercel OIDC 토큰을 Google 접근 토큰으로 바꾼다(gcp-federation.ts).
+ *   - 키 파일: FCM_SERVICE_ACCOUNT_JSON — Firebase 서비스 계정 키 JSON 내용 그대로.
+ * 둘 다 없으면 발송은 조용히 건너뛴다(웹만 쓰는 환경·로컬·테스트).
  *
  * 원칙
  *   - 발송 실패가 원래 작업(댓글 저장 등)을 망치면 안 된다 → sendPush 는 예외를 던지지 않는다.
@@ -106,7 +109,38 @@ async function serviceAccountCredentials(): Promise<Credentials | null> {
   return { projectId: sa.project_id, accessToken: body.access_token };
 }
 
-export const pushConfigured = () => !!process.env.FCM_SERVICE_ACCOUNT_JSON?.trim();
+type Env = Record<string, string | undefined>;
+
+export const pushConfigured = (env: Env = process.env) =>
+  !!env.FCM_SERVICE_ACCOUNT_JSON?.trim() || federationConfig(env) !== null;
+
+let federated: { projectId: string; accessToken: string; expiresAt: number } | null = null;
+
+type CredentialDeps = {
+  env?: Env;
+  oidcToken?: () => Promise<string | null>;
+  exchange?: typeof federatedAccessToken;
+};
+
+/** 키 파일이 있으면 그것으로, 없으면 키 없는 제휴로 접근 토큰을 얻는다. 어느 쪽도 안 되면 null. */
+export async function defaultCredentials({
+  env = process.env,
+  oidcToken = vercelOidcToken,
+  exchange = federatedAccessToken,
+}: CredentialDeps = {}): Promise<Credentials | null> {
+  if (env.FCM_SERVICE_ACCOUNT_JSON?.trim()) return serviceAccountCredentials();
+  const cfg = federationConfig(env);
+  if (!cfg) return null;
+  if (federated && federated.projectId === cfg.projectId && federated.expiresAt - 60_000 > Date.now()) {
+    return { projectId: federated.projectId, accessToken: federated.accessToken };
+  }
+  const token = await oidcToken();
+  if (!token) return null;
+  const result = await exchange(token, cfg, FCM_SCOPE);
+  if (!result) return null;
+  federated = { projectId: cfg.projectId, ...result };
+  return { projectId: cfg.projectId, accessToken: result.accessToken };
+}
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Deps = { db: { from: (table: string) => any }; fetchImpl: typeof fetch; credentials: () => Promise<Credentials | null> };
@@ -129,7 +163,7 @@ async function loadTokens(db: Deps["db"], userIds: string[] | "all"): Promise<st
 export async function sendPush(
   userIds: string[] | "all",
   n: PushNote,
-  deps: Deps = { db: adminClient, fetchImpl: fetch, credentials: serviceAccountCredentials }
+  deps: Deps = { db: adminClient, fetchImpl: fetch, credentials: defaultCredentials }
 ): Promise<{ sent: number; failed: number }> {
   let sent = 0;
   let failed = 0;

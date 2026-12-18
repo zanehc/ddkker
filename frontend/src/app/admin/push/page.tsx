@@ -49,7 +49,7 @@ export default async function AdminPushPage({
 
       {!configured && (
         <p role="alert" className="mb-4 rounded-md border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
-          아직 발송 설정이 없습니다. Vercel 환경변수 <code>FCM_SERVICE_ACCOUNT_JSON</code> 을 넣으면 보낼 수 있습니다.
+          아직 발송 설정이 없습니다. Vercel 환경변수(<code>GCP_*</code> 또는 <code>FCM_SERVICE_ACCOUNT_JSON</code>)를 넣으면 보낼 수 있습니다.
         </p>
       )}
       {searchParams.error === "empty" && (
