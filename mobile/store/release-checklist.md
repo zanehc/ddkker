@@ -26,10 +26,11 @@
   없으면 Apple 계정으로 가입한 사용자가 탈퇴할 때 Apple 쪽 연결 해제가 되지 않는다(가이드라인 5.1.1(v) 요구)
 - ⬜ Supabase Apple 공급자: 네이티브 로그인만 쓰므로 클라이언트 ID 만으로 동작. 웹에서 Apple 로그인을 열려면 서비스 ID·비밀키 추가
 
-## 2. App Store (Apple ID 로그인 필요)
+## 2. App Store (남은 항목은 App Store Connect 웹 로그인 필요)
 
-- ⬜ App Store Connect → 앱 → 새로운 앱: 플랫폼 iOS, 이름 `딸깍테크닉`, 기본 언어 한국어, 번들 ID `com.ddkker.app`, SKU `ddkker-ios`
-- ⬜ 빌드 올리기: `mobile/store/ExportOptions.plist` 의 destination 을 `upload` 로 바꿔 README 의 내보내기 명령 실행(또는 Transporter 로 `App.ipa`)
+- ✅ 앱 레코드 생성 (2026-12-18) — Xcode Organizer 의 배포 과정에서 만들었다. 앱 ID `6849153195`, 번들 ID `com.ddkker.app`, 기본 언어 한국어, SKU `com.ddkker.app`
+  - ⬜ **이름이 임시로 `ddkker` 다.** App Store Connect → 앱 정보 → 이름을 `딸깍테크닉` 으로 바꾼다(Xcode 가 한글 이름을 그대로 보내지 못해 영문으로 만들었다. 이름이 이미 쓰이고 있으면 `딸깍테크닉 - 바이브코딩 강의` 처럼 덧붙인다)
+- ✅ 빌드 `1.0.0 (1)` 업로드 (2026-12-18 22:33) — `xcodebuild -exportArchive … -exportOptionsPlist build/UploadOptions.plist`(destination `upload`). 처리 후 TestFlight 에 나타난다
 - ⬜ 앱 정보: 카테고리 교육, 콘텐츠 권한(제3자 콘텐츠 없음), 연령 등급 설문(사용자 제작 콘텐츠 있음)
 - ⬜ 가격 및 사용 가능 여부: 무료, 대한민국
 - ⬜ 앱 개인정보 보호: `privacy-labels.md` 대로. 개인정보 처리방침 URL `https://www.ddkker.com/privacy`
