@@ -72,6 +72,7 @@ export default function PrivacyPage() {
               단, 관련 법령에 따라 다음 기간 동안 보존합니다.
             </p>
             <ul className="list-disc pl-5 space-y-1">
+              <li>계약 또는 청약철회 등에 관한 기록, 대금결제 및 재화 등의 공급에 관한 기록(결제·수강 기록): 5년 (전자상거래법 제6조) — 탈퇴 시 계정과의 연결을 끊은 상태로 보존합니다.</li>
               <li>소비자 불만·분쟁처리 기록: 3년 (전자상거래법 제6조)</li>
               <li>전자금융 거래 기록: 5년 (전자금융거래법 제22조)</li>
               <li>접속에 관한 기록: 3개월 (통신비밀보호법 제15조의2)</li>
@@ -124,7 +125,7 @@ export default function PrivacyPage() {
               <li>개인정보 열람 요청</li>
               <li>개인정보 정정·삭제 요청</li>
               <li>처리 정지 요청</li>
-              <li>회원 탈퇴 ({BUSINESS.email}으로 요청)</li>
+              <li>회원 탈퇴 (마이페이지 → 회원 탈퇴, 또는 {BUSINESS.email}으로 요청 · <a href="/account-deletion" className="underline">계정 삭제 안내</a>)</li>
             </ul>
           </section>
 

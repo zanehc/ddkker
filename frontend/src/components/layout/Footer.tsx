@@ -37,6 +37,7 @@ const FOOTER_LINKS = [
       { label: "이용약관", href: "/terms" },
       { label: "개인정보처리방침", href: "/privacy" },
       { label: "환불정책", href: "/refund" },
+      { label: "계정 삭제 안내", href: "/account-deletion" },
     ],
   },
 ] as const;

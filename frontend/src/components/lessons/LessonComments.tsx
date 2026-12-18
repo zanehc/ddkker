@@ -119,14 +119,14 @@ export function LessonComments({
             />
           ) : (
             <span className="text-xs text-muted">
-              {(c.profiles?.display_name || "U")[0]}
+              {(c.user_id === null ? "탈" : (c.profiles?.display_name || "U"))[0]}
             </span>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-ink">
-              {c.profiles?.display_name || "사용자"}
+              {c.user_id === null ? "탈퇴한 회원" : (c.profiles?.display_name || "사용자")}
             </span>
             <span className="text-xs text-muted">{timeAgo(c.created_at)}</span>
           </div>

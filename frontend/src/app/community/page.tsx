@@ -137,7 +137,7 @@ export default async function CommunityPage({ searchParams }: PageProps) {
                   </div>
                   <div className="flex items-center gap-3 mt-1">
                     <span className="text-xs text-muted">
-                      {post.profiles?.display_name ?? "익명"}
+                      {post.user_id === null ? "탈퇴한 회원" : (post.profiles?.display_name ?? "익명")}
                     </span>
                     <span className="text-xs text-muted">
                       {new Date(post.created_at).toLocaleDateString("ko-KR")}

@@ -3,6 +3,7 @@ import { isUserAdmin } from "@/lib/server/authz";
 import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { DeleteAccountSection } from "@/components/account/DeleteAccountSection";
 import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
@@ -270,6 +271,8 @@ export default async function MyPage() {
                 </div>
               </div>
             </div>
+
+            <DeleteAccountSection />
           </div>
         </div>
       </div>

@@ -97,7 +97,7 @@ export default async function PostDetailPage({ params }: PageProps) {
             {post.title}
           </h1>
           <div className="flex items-center gap-4 text-sm text-muted">
-            <span>{post.profiles?.display_name ?? "익명"}</span>
+            <span>{post.user_id === null ? "탈퇴한 회원" : (post.profiles?.display_name ?? "익명")}</span>
             <span>{new Date(post.created_at).toLocaleDateString("ko-KR")}</span>
             <span>조회 {post.views.toLocaleString()}</span>
           </div>
@@ -133,7 +133,7 @@ export default async function PostDetailPage({ params }: PageProps) {
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-sm font-medium text-ink">
-                      {comment.profiles?.display_name ?? "익명"}
+                      {comment.user_id === null ? "탈퇴한 회원" : (comment.profiles?.display_name ?? "익명")}
                     </span>
                     <span className="text-xs text-muted">
                       {new Date(comment.created_at).toLocaleDateString("ko-KR")}
