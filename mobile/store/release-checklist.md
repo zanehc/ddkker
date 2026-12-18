@@ -9,8 +9,9 @@
 - ✅ Supabase 인증: 앱 복귀 주소 `com.ddkker.app://auth-callback`, 계정 수동 연결, Apple 로그인(클라이언트 ID `com.ddkker.app`)
 - ✅ Firebase: 프로젝트 `project-95d75b07-4c0f-47f2-a50`, Android·iOS 앱 등록, APNs 키 `N2J7NTD43B` 업로드(개발·운영)
 - ✅ 푸시 서버 인증: Google Cloud 워크로드 아이덴티티 풀 `vercel`/공급자 `vercel`(Vercel 운영 환경만 허용) + Vercel 환경변수 `GCP_*`
+- ✅ 푸시 실제 수신 확인: 릴리스 빌드를 넣은 Android 에뮬레이터에서 운영 서버가 보낸 댓글 알림 수신 → 눌러서 해당 글로 이동
 - ✅ 심사용 데모 계정 `review@ddkker.com` (비밀번호: `mobile/store/secrets/review-account.txt`, git 제외) — `바이브코딩 실무응용` 만료 없이 부여
-- ✅ Android 서명 빌드 `mobile/android/app/build/outputs/bundle/release/app-release.aab` (versionCode 1)
+- ✅ Android 서명 빌드 `mobile/android/app/build/outputs/bundle/release/app-release.aab` (versionCode 1, Play 내부 테스트에 올림)
 - ✅ iOS 서명 빌드 `mobile/build/export/App.ipa` (1.0.0 build 1, App Store 배포용, 푸시·Apple 로그인 권한 포함)
 - ✅ 스토어 문안 `listing.md`, 심사 메모 `review-notes.md`, 개인정보 신고 `privacy-labels.md`, 스크린샷·그래픽(임시 — 콘텐츠를 채운 뒤 다시 생성)
 
@@ -40,18 +41,29 @@
 
 ## 3. Google Play (개발자 계정 CHKOMI)
 
-- ⬜ 앱 만들기: 이름 `딸깍테크닉`, 기본 언어 한국어, 앱, 무료
-- ⬜ 앱 콘텐츠: 개인정보처리방침 URL, 앱 액세스 권한(데모 계정), 광고 없음, 콘텐츠 등급, 타겟층(만 13세 이상), 데이터 보안(`privacy-labels.md`), 계정 삭제 URL `https://www.ddkker.com/account-deletion`
-- ⬜ 스토어 등록정보: 짧은 설명·자세한 설명(`listing.md`), 아이콘 512, 그래픽 1024×500, 휴대전화 스크린샷
-- ⬜ 내부 테스트에 `app-release.aab` 업로드 → 설치 확인
-- ⬜ 비공개 테스트 트랙: **테스터 15명 이상**(12명 이상이 14일 연속 참여해야 프로덕션 신청 가능) — 테스터 이메일 필요
-- ⬜ Play 앱 서명의 SHA-1·SHA-256 을 Firebase Android 앱에 추가(Google 로그인용은 아님 — FCM 은 없어도 동작)
-- 비공개 테스트 시작일: ____ / 14일 되는 날: ____ / 프로덕션 신청일: ____
+앱 주소: https://play.google.com/console/u/0/developers/7571646459899644754/app/4972834037408492200/app-dashboard
+
+- ✅ 앱 만들기: `딸깍테크닉`, `com.ddkker.app`, 한국어, 앱, 무료 (2026-12-18)
+- ✅ 내부 테스트에 `1 (1.0.0)` 출시 — AAB 접수됨. 테스터를 지정하면 바로 설치할 수 있다(테스트 및 출시 → 내부 테스트 → 테스터)
+- ✅ 기본 스토어 등록정보 저장: 이름, 간단한 설명, 자세한 설명, 아이콘 512, 그래픽 1024×500, 휴대전화 스크린샷 4장(임시본 — 콘텐츠를 채운 뒤 교체)
+  - ⬜ 저장 화면의 "AI 애셋 선언": 스크린샷에 보이는 강의 썸네일이 AI 로 만든 그림이면 해당 애셋에 라벨을 붙인다
+- ✅ 앱 콘텐츠 → 개인정보처리방침 `https://www.ddkker.com/privacy`
+- ✅ 앱 콘텐츠 → 광고: 없음
+- ⬜ 앱 콘텐츠 → 로그인 세부정보: "일부 기능이 제한됨" → 데모 계정(`review-notes.md` 의 Play 안내 문구)
+- ⬜ 앱 콘텐츠 → 콘텐츠 등급(IARC 설문): 카테고리 "참고/교육", 사용자 간 소통·사용자 제작 콘텐츠 공유 "예", 나머지 "아니요", 연락 이메일 입력
+- ⬜ 앱 콘텐츠 → 타겟층 및 콘텐츠: 만 13세 이상(13–15, 16–17, 18+), 어린이 대상 아님
+- ⬜ 앱 콘텐츠 → 데이터 보안: `privacy-labels.md` 표 그대로. 전송 중 암호화 예, 삭제 요청 가능, 계정 삭제 URL `https://www.ddkker.com/account-deletion`
+- ⬜ 앱 콘텐츠 → 광고 ID: 사용 안 함 / 정부 앱: 아님 / 금융 기능: 없음 / 건강 앱: 해당 없음 / 판매자 상태: 화면 안내대로
+- ⬜ 스토어 설정: 앱 카테고리 교육, 연락처 이메일(사이트 하단 사업자 정보와 같게)
+- ⬜ 비공개 테스트 트랙: **테스터 15명 이상**(12명 이상이 14일 연속 참여해야 프로덕션 신청 가능) — 테스터 Gmail 주소 필요
+- ⬜ 게시 개요에서 "검토를 위해 전송" — **강의 콘텐츠를 채운 뒤에** 누른다
+- ⬜ (선택) Play 앱 서명 인증서의 SHA-1·SHA-256 을 Firebase Android 앱에 추가(FCM 은 없어도 동작)
+- 내부 테스트 출시일: 2026-12-18 / 비공개 테스트 시작일: ____ / 14일 되는 날: ____ / 프로덕션 신청일: ____
 
 ## 4. 출시 뒤
 
 - ⬜ 웹 Footer·홈에 스토어 배지(웹에서만 노출)
-- ⬜ 1.1 후보: Universal Links·App Links 로 로그인 복귀 전환, Android 알림 아이콘, 인앱결제 검토
+- ⬜ 1.1 후보: Universal Links·App Links 로 로그인 복귀 전환, 인앱결제 검토
 
 ## 다시 올릴 때
 
