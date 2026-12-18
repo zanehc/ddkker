@@ -89,7 +89,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
   }
 
   return (
-    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-[60]">
+    <header className="h-[calc(4rem+var(--safe-top))] pt-[var(--safe-top)] bg-canvas border-b border-hairline sticky top-0 z-[60]">
       <div className="container-site h-full flex items-center justify-between gap-6">
         {/* 로고 */}
         <Link
@@ -248,7 +248,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 top-[calc(4rem+var(--safe-top))] bg-canvas z-[60] overflow-y-auto">
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
             {navLinks.map((link) => (
               <Link
