@@ -20,7 +20,9 @@ export interface Profile {
   id: string;
   display_name: string | null;
   avatar_url: string | null;
-  provider: "google" | "kakao" | null;
+  provider: "google" | "kakao" | "email" | "apple" | null;
+  kakao_id: string | null;
+  deleted_at: string | null;
   marketing_opt_in: boolean;
   created_at: string;
   updated_at: string;
@@ -50,7 +52,7 @@ export type PaymentStatus = "paid" | "failed" | "cancelled" | "refunded";
 
 export interface Enrollment {
   id: number;
-  user_id: string;
+  user_id: string | null;
   course_id: number;
   status: EnrollmentStatus;
   source: "payment" | "manual";
@@ -63,7 +65,7 @@ export interface Enrollment {
 
 export interface Payment {
   payment_id: string;
-  user_id: string;
+  user_id: string | null;
   course_id: number;
   amount: number;
   status: PaymentStatus;
@@ -139,7 +141,7 @@ export interface Resource {
 export interface Post {
   id: number;
   board: "qa" | "review" | "project";
-  user_id: string;
+  user_id: string | null;
   title: string;
   content: string;
   views: number;
@@ -152,7 +154,7 @@ export interface Post {
 export interface Comment {
   id: number;
   post_id: number;
-  user_id: string;
+  user_id: string | null;
   content: string;
   created_at: string;
 }
@@ -197,4 +199,32 @@ export interface BotTask {
   heartbeat_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export type ReportTargetType = "post" | "comment" | "lesson_comment";
+export type ReportReason = "spam" | "abuse" | "sexual" | "illegal" | "other";
+export type ReportStatus = "open" | "resolved" | "dismissed";
+
+export interface Report {
+  id: number;
+  reporter_id: string | null;
+  target_type: ReportTargetType;
+  target_id: number;
+  reason: ReportReason;
+  detail: string | null;
+  status: ReportStatus;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface UserBlock {
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
+}
+
+export interface LessonProgress {
+  user_id: string;
+  lesson_id: number;
+  completed_at: string;
 }
