@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useCloseOverlay } from "@/lib/native/use-close-overlay";
 import { cn } from "@/lib/utils";
 
 type Item = { label: string; href: string };
@@ -10,6 +11,7 @@ type Item = { label: string; href: string };
 /** 관리자 모바일(<768px) 메뉴 버튼 + 드로어 (z-60). md 이상에서는 렌더되지 않는다. */
 export function AdminMobileNav({ items }: { items: readonly Item[] }) {
   const [open, setOpen] = useState(false);
+  useCloseOverlay(open, () => setOpen(false));
   const pathname = usePathname() ?? "";
 
   useEffect(() => setOpen(false), [pathname]);

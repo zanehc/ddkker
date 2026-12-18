@@ -1,0 +1,100 @@
+'use client'
+
+import { useEffect } from 'react'
+import {
+  isNative,
+  listen,
+  openExternal,
+  platform,
+  plugin,
+  type AppPlugin,
+  type NetworkPlugin,
+  type StatusBarPlugin,
+} from '@/lib/native/bridge'
+import { CLOSE_OVERLAY_EVENT, OVERLAY_SELECTOR, decideBack } from '@/lib/native/back'
+import { classifyLink } from '@/lib/native/links'
+import { showToast } from '@/lib/toast'
+
+/**
+ * 앱(iOS·Android) 안에서만 켜지는 동작. 웹 브라우저에서는 아무것도 하지 않는다.
+ *   - <html> 에 is-ios / is-android 클래스 (앱 전용 스타일용)
+ *   - 두 손가락 확대를 막는다(앱 화면처럼)
+ *   - 바깥 주소·자료 내려받기 링크는 시스템 브라우저로
+ *   - Android 뒤로가기: 전체 화면 → 열린 시트·모달 → 앞 화면 → 더 없으면 종료
+ *   - 상태바 색, 오프라인 알림
+ */
+export function NativeRuntime() {
+  useEffect(() => {
+    if (!isNative()) return
+    const os = platform()
+    document.documentElement.classList.add('is-native-app', `is-${os}`)
+
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]')
+    viewport?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover')
+
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented) return
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!a) return
+      const href = a.getAttribute('href') || ''
+      if (!href || href.startsWith('#') || href.startsWith('javascript:')) return
+      const kind = classifyLink(href, location.origin)
+      if (kind === 'internal') {
+        // 새 창으로 열라는 내부 링크는 앱에 새 창이 없으니 같은 화면에서 연다.
+        if (a.target === '_blank') {
+          e.preventDefault()
+          location.href = new URL(href, location.href).href
+        }
+        return
+      }
+      e.preventDefault()
+      const url = new URL(href, location.href).href
+      if (kind === 'scheme') location.href = url
+      else void openExternal(url)
+    }
+    document.addEventListener('click', onClick)
+
+    const cleanups: Array<() => void> = [() => document.removeEventListener('click', onClick)]
+
+    const app = plugin<AppPlugin>('App')
+    if (os === 'android' && app) {
+      cleanups.push(
+        listen(
+          app.addListener('backButton', (ev) => {
+            const action = decideBack({
+              fullscreen: !!document.fullscreenElement,
+              overlayOpen: !!document.querySelector(OVERLAY_SELECTOR),
+              canGoBack: !!ev?.canGoBack,
+            })
+            if (action === 'exit-fullscreen') void document.exitFullscreen()
+            else if (action === 'close-overlay') window.dispatchEvent(new Event(CLOSE_OVERLAY_EVENT))
+            else if (action === 'back') window.history.back()
+            else void app.exitApp()
+          })
+        )
+      )
+    }
+
+    const statusBar = plugin<StatusBarPlugin>('StatusBar')
+    if (statusBar) {
+      // LIGHT = 밝은 배경 위 어두운 글자
+      void statusBar.setStyle({ style: 'LIGHT' }).catch(() => {})
+      if (os === 'android') void statusBar.setBackgroundColor({ color: '#faf9f5' }).catch(() => {})
+    }
+
+    const network = plugin<NetworkPlugin>('Network')
+    if (network) {
+      cleanups.push(
+        listen(
+          network.addListener('networkStatusChange', (s) => {
+            if (!s.connected) showToast('오프라인 상태입니다')
+          })
+        )
+      )
+    }
+
+    return () => cleanups.forEach((fn) => fn())
+  }, [])
+
+  return null
+}

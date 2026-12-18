@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useCloseOverlay } from "@/lib/native/use-close-overlay";
 import { useRouter } from "next/navigation";
 import { REPORT_REASONS } from "@/lib/moderation";
 import type { ReportReason, ReportTargetType } from "@/types";
@@ -19,6 +20,7 @@ export function ReportBlockMenu({ targetType, targetId, authorId, currentUserId 
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
+  useCloseOverlay(reporting, () => setReporting(false));
   const [reason, setReason] = useState<ReportReason>("spam");
   const [detail, setDetail] = useState("");
   const [busy, setBusy] = useState(false);

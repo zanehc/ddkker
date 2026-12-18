@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useCloseOverlay } from "@/lib/native/use-close-overlay";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
     ? NAV_LINKS.filter((l) => l.href !== "/premium")
     : NAV_LINKS;
   const [mobileOpen, setMobileOpen] = useState(false);
+  useCloseOverlay(mobileOpen, () => setMobileOpen(false));
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -248,7 +250,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 top-[calc(4rem+var(--safe-top))] bg-canvas z-[60] overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 top-[calc(4rem+var(--safe-top))] bg-canvas z-[60] overflow-y-auto" data-sheet-open>
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
             {navLinks.map((link) => (
               <Link
