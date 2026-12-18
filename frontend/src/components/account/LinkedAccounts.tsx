@@ -12,11 +12,13 @@ interface Props {
   /** user.identities의 provider 목록 (email, google, apple ...) */
   identities: string[];
   kakaoLinked: boolean;
+  /** 카카오 로그인이 설정된 환경인가. 아니면 (이미 연결된 경우를 빼고) 카카오 줄을 숨긴다. */
+  kakaoEnabled: boolean;
   linkError: string | null;
   linked: string | null;
 }
 
-export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: Props) {
+export function LinkedAccounts({ identities, kakaoLinked, kakaoEnabled, linkError, linked }: Props) {
   const [error, setError] = useState<string | null>(null);
   const googleLinked = identities.includes("google");
   const emailLinked = identities.includes("email");
@@ -55,8 +57,10 @@ export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: P
   const rows: { key: string; label: string; linked: boolean; action?: () => void; href?: string }[] = [
     { key: "email", label: "이메일", linked: emailLinked },
     { key: "google", label: "Google", linked: googleLinked, action: linkGoogle },
-    { key: "kakao", label: "카카오", linked: kakaoLinked, href: "/api/auth/kakao?mode=link" },
   ];
+  if (kakaoEnabled || kakaoLinked) {
+    rows.push({ key: "kakao", label: "카카오", linked: kakaoLinked, href: "/api/auth/kakao?mode=link" });
+  }
   // Apple 연결은 iOS 앱에서만 할 수 있다. 이미 연결돼 있으면 어디서나 표시한다.
   rows.push({ key: "apple", label: "Apple", linked: appleLinked, action: linkApple });
 

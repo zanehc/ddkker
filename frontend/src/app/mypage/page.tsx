@@ -4,6 +4,7 @@ import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LinkedAccounts } from "@/components/account/LinkedAccounts";
+import { kakaoConfigured } from "@/lib/auth/kakao";
 import { DeleteAccountSection } from "@/components/account/DeleteAccountSection";
 import { isNativeAppRequest } from "@/lib/server/app-context";
 
@@ -280,6 +281,7 @@ export default async function MyPage({
             <LinkedAccounts
               identities={(user.identities ?? []).map((i) => i.provider)}
               kakaoLinked={!!profile?.kakao_id}
+              kakaoEnabled={kakaoConfigured()}
               linkError={searchParams.link_error ?? null}
               linked={searchParams.linked ?? null}
             />

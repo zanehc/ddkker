@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { safeNext } from "@/lib/auth/redirect";
+import { kakaoConfigured } from "@/lib/auth/kakao";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { EmailPasswordLoginForm } from "@/components/auth/EmailPasswordLoginForm";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
@@ -43,8 +44,8 @@ export default function LoginPage({
             <p className="mt-1 text-xs text-muted">
               카카오톡·네이버·인스타그램 등 앱 안의 브라우저에서는 구글 로그인이
               차단됩니다. 우측 상단 메뉴의 &quot;다른 브라우저로 열기&quot;(또는
-              &quot;Safari/Chrome에서 열기&quot;)를 선택하거나, 카카오·이메일로
-              로그인해 주세요.
+              &quot;Safari/Chrome에서 열기&quot;)를 선택하거나,{" "}
+              {kakaoConfigured() ? "카카오·이메일" : "이메일"}로 로그인해 주세요.
             </p>
           </div>
         )}
@@ -64,8 +65,8 @@ export default function LoginPage({
           {/* Google */}
           <GoogleLoginButton next={next} />
 
-          {/* Kakao */}
-          <KakaoLoginButton next={next} />
+          {/* Kakao — 키가 설정된 환경에서만 */}
+          {kakaoConfigured() && <KakaoLoginButton next={next} />}
         </div>
 
         <p className="text-center text-xs text-muted mt-6">

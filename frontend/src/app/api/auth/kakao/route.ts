@@ -1,4 +1,4 @@
-import { getKakaoLoginUrl } from "@/lib/auth/kakao";
+import { getKakaoLoginUrl, kakaoConfigured } from "@/lib/auth/kakao";
 import { NextRequest, NextResponse } from "next/server";
 import { safeNext } from "@/lib/auth/redirect";
 import { isChallenge } from "@/lib/auth/app-ticket";
@@ -9,6 +9,9 @@ import crypto from "crypto";
  * state cookie를 설정하고 카카오 인증 페이지로 리다이렉트
  */
 export async function GET(request: NextRequest) {
+  if (!kakaoConfigured()) {
+    return NextResponse.redirect(new URL("/auth/login?error=auth", request.url));
+  }
   // 연결 모드는 세션 확인이 필요한 별도 라우트에서 처리
   if (request.nextUrl.searchParams.get("mode") === "link") {
     return NextResponse.redirect(new URL("/api/auth/kakao/link", request.url));

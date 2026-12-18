@@ -1,4 +1,4 @@
-import { getKakaoLoginUrl } from "@/lib/auth/kakao";
+import { getKakaoLoginUrl, kakaoConfigured } from "@/lib/auth/kakao";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import crypto from "crypto";
@@ -8,6 +8,9 @@ import crypto from "crypto";
  * 세션이 없으면 로그인 화면으로 보낸다. 사용자 생성/세션 발급은 하지 않는다.
  */
 export async function GET(request: NextRequest) {
+  if (!kakaoConfigured()) {
+    return NextResponse.redirect(new URL("/mypage?link_error=unavailable", request.url));
+  }
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
