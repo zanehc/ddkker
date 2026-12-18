@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { headers } from "next/headers";
+import { isInAppBrowser } from "@/lib/in-app-browser";
 import { EmailPasswordLoginForm } from "@/components/auth/EmailPasswordLoginForm";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { BusinessInfo } from "@/components/legal/BusinessInfo";
@@ -11,6 +13,7 @@ export default function LoginPage({
   searchParams: { next?: string };
 }) {
   const next = searchParams.next ?? "/";
+  const inApp = isInAppBrowser(headers().get("user-agent"));
   const kakaoHref = `/api/auth/kakao?next=${encodeURIComponent(next)}`;
 
   return (
@@ -28,6 +31,21 @@ export default function LoginPage({
             배우는 온라인 강의 플랫폼입니다.
           </p>
         </div>
+
+        {inApp && (
+          <div
+            role="note"
+            className="mb-4 rounded-md border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink leading-relaxed"
+          >
+            <p className="font-semibold">외부 브라우저에서 열어주세요</p>
+            <p className="mt-1 text-xs text-muted">
+              카카오톡·네이버·인스타그램 등 앱 안의 브라우저에서는 구글 로그인이
+              차단됩니다. 우측 상단 메뉴의 &quot;다른 브라우저로 열기&quot;(또는
+              &quot;Safari/Chrome에서 열기&quot;)를 선택하거나, 카카오·이메일로
+              로그인해 주세요.
+            </p>
+          </div>
+        )}
 
         <div className="flex flex-col gap-3">
           <EmailPasswordLoginForm next={next} />

@@ -12,6 +12,8 @@ const NAV_LINKS = [
   { label: "소개", href: "/" },
   { label: "무료강의", href: "/courses" },
   { label: "프리미엄", href: "/premium" },
+  { label: "내 강의실", href: "/classroom" },
+  { label: "외주 의뢰", href: "/outsourcing" },
   { label: "자료실", href: "/resources" },
   { label: "커뮤니티", href: "/community" },
   { label: "FAQ", href: "/faq" },
@@ -87,7 +89,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
   }
 
   return (
-    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-50">
+    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-[60]">
       <div className="container-site h-full flex items-center justify-between gap-6">
         {/* 로고 */}
         <Link
@@ -246,7 +248,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-canvas z-40 overflow-y-auto">
+        <div className="md:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
             {navLinks.map((link) => (
               <Link

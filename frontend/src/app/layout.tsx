@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
+import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { Footer } from "@/components/layout/Footer";
 import { isNativeAppRequest } from "@/lib/server/app-context";
 
@@ -14,7 +15,22 @@ const hakgyoan = localFont({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#faf9f5",
+};
+
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
   title: {
     default: "딸깍테크닉 — AI와 대화만으로 SaaS를 만든다",
     template: "%s | 딸깍테크닉",
@@ -46,7 +62,8 @@ export default function RootLayout({
       <body className="bg-canvas text-ink antialiased" style={{ fontFamily: "var(--font-hakgyoan), -apple-system, sans-serif" }}>
         <TopNav isApp={isApp} />
         {children}
-        <Footer isApp={isApp} />
+        {!isApp && <Footer isApp={isApp} />}
+        <BottomTabBar />
       </body>
     </html>
   );

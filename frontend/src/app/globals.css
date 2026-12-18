@@ -10,6 +10,13 @@
     --color-canvas: #faf9f5;
     --color-primary: #5B4FD9;
     --color-ink: #141413;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --tabbar-h: calc(56px + var(--safe-bottom));
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
   }
 
   html {
@@ -60,4 +67,12 @@
     font-family: var(--font-hakgyoan), -apple-system, sans-serif;
     font-weight: 700;
   }
+}
+
+/* iOS Safari는 16px 미만 입력에 포커스하면 화면을 확대한다.
+   .text-sm 같은 유틸리티보다 우선하도록 !important 사용 */
+input,
+textarea,
+select {
+  font-size: 16px !important;
 }
