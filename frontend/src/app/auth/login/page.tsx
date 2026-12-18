@@ -57,6 +57,10 @@ export default function LoginPage({
         </div>
 
         <p className="text-center text-xs text-muted mt-6">
+          웹에서 쓰던 방식으로 로그인하면 구매한 강의가 그대로 보입니다.
+        </p>
+
+        <p className="text-center text-xs text-muted mt-3">
           로그인하면{" "}
           <Link href="/terms" className="underline hover:text-ink">이용약관</Link>
           {" "}및{" "}

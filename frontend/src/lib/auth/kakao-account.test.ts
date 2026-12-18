@@ -51,3 +51,20 @@ describe("trustedKakaoEmail", () => {
     expect(trustedKakaoEmail(undefined)).toBeNull();
   });
 });
+
+import { decideKakaoLink } from "./kakao-account";
+
+describe("decideKakaoLink", () => {
+  it("owner null -> link", () => {
+    expect(decideKakaoLink({ currentUserId: "a", ownerUserId: null, ownerHasPurchases: false })).toBe("link");
+  });
+  it("owner is current -> already-linked", () => {
+    expect(decideKakaoLink({ currentUserId: "a", ownerUserId: "a", ownerHasPurchases: true })).toBe("already-linked");
+  });
+  it("other owner without purchases -> move", () => {
+    expect(decideKakaoLink({ currentUserId: "a", ownerUserId: "b", ownerHasPurchases: false })).toBe("move");
+  });
+  it("other owner with purchases -> conflict", () => {
+    expect(decideKakaoLink({ currentUserId: "a", ownerUserId: "b", ownerHasPurchases: true })).toBe("conflict");
+  });
+});

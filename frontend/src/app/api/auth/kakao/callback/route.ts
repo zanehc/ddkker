@@ -1,8 +1,69 @@
 import { exchangeKakaoCode } from "@/lib/auth/kakao";
-import { findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
+import { createClient } from "@/lib/supabase/server";
+import { decideKakaoLink, findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
 import { safeNext } from "@/lib/auth/redirect";
 import { adminClient } from "@/lib/server/admin-client";
 import { NextRequest, NextResponse } from "next/server";
+
+function clearOAuthCookies(response: NextResponse) {
+  response.cookies.delete("kakao_oauth_state");
+  response.cookies.delete("kakao_oauth_next");
+  response.cookies.delete("kakao_oauth_mode");
+  return response;
+}
+
+/** 로그인된 사용자에게 카카오 계정을 연결 (사용자 생성·매직링크 발급 없음) */
+async function handleLink(origin: string, code: string): Promise<NextResponse> {
+  const done = (path: string) => clearOAuthCookies(NextResponse.redirect(`${origin}${path}`));
+
+  const supabase = createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return done("/auth/login?next=/mypage");
+
+  try {
+    const { user: kakaoUser } = await exchangeKakaoCode(code);
+    const kakaoId = kakaoUser.id.toString();
+
+    const { data: owner } = await adminClient
+      .from("profiles")
+      .select("id")
+      .eq("kakao_id", kakaoId)
+      .maybeSingle();
+    const ownerUserId = owner?.id ?? null;
+
+    let ownerHasPurchases = false;
+    if (ownerUserId && ownerUserId !== user.id) {
+      const [enr, pay] = await Promise.all([
+        adminClient.from("enrollments").select("id", { count: "exact", head: true }).eq("user_id", ownerUserId),
+        adminClient.from("payments").select("id", { count: "exact", head: true }).eq("user_id", ownerUserId),
+      ]);
+      if (enr.error || pay.error) throw new Error("수강·결제 조회 실패");
+      ownerHasPurchases = (enr.count ?? 0) > 0 || (pay.count ?? 0) > 0;
+    }
+
+    const decision = decideKakaoLink({ currentUserId: user.id, ownerUserId, ownerHasPurchases });
+    if (decision === "conflict") return done("/mypage?link_error=kakao_in_use");
+    if (decision === "already-linked") return done("/mypage?linked=kakao");
+
+    if (decision === "move") {
+      const { error: clearErr } = await adminClient
+        .from("profiles")
+        .update({ kakao_id: null })
+        .eq("id", ownerUserId!);
+      if (clearErr) throw clearErr;
+    }
+    const { error: setErr } = await adminClient
+      .from("profiles")
+      .update({ kakao_id: kakaoId })
+      .eq("id", user.id);
+    if (setErr) throw setErr;
+
+    return done("/mypage?linked=kakao");
+  } catch (error) {
+    console.error("카카오 연결 오류:", error);
+    return done("/mypage?link_error=kakao_failed");
+  }
+}
 
 /**
  * Kakao OAuth 콜백 (2차 구현)
@@ -17,9 +78,17 @@ export async function GET(request: NextRequest) {
   const savedState = request.cookies.get("kakao_oauth_state")?.value;
   const next = safeNext(request.cookies.get("kakao_oauth_next")?.value);
 
+  const isLink = request.cookies.get("kakao_oauth_mode")?.value === "link";
+
   if (!code || !state || state !== savedState) {
-    return NextResponse.redirect(`${origin}/?error=kakao_state_mismatch`);
+    return clearOAuthCookies(
+      NextResponse.redirect(
+        isLink ? `${origin}/mypage?link_error=kakao_failed` : `${origin}/?error=kakao_state_mismatch`
+      )
+    );
   }
+
+  if (isLink) return handleLink(origin, code);
 
   try {
     const { user: kakaoUser } = await exchangeKakaoCode(code);
@@ -106,12 +175,9 @@ export async function GET(request: NextRequest) {
       `${origin}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=${encodeURIComponent(next)}`
     );
 
-    response.cookies.delete("kakao_oauth_state");
-    response.cookies.delete("kakao_oauth_next");
-
-    return response;
+    return clearOAuthCookies(response);
   } catch (error) {
     console.error("카카오 콜백 오류:", error);
-    return NextResponse.redirect(`${origin}/?error=kakao_auth_failed`);
+    return clearOAuthCookies(NextResponse.redirect(`${origin}/?error=kakao_auth_failed`));
   }
 }

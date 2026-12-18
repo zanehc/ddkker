@@ -3,12 +3,17 @@ import { isUserAdmin } from "@/lib/server/authz";
 import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { LinkedAccounts } from "@/components/account/LinkedAccounts";
 import { DeleteAccountSection } from "@/components/account/DeleteAccountSection";
 import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
 
-export default async function MyPage() {
+export default async function MyPage({
+  searchParams,
+}: {
+  searchParams: { link_error?: string; linked?: string };
+}) {
   const isApp = isNativeAppRequest();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -271,6 +276,13 @@ export default async function MyPage() {
                 </div>
               </div>
             </div>
+
+            <LinkedAccounts
+              identities={(user.identities ?? []).map((i) => i.provider)}
+              kakaoLinked={!!profile?.kakao_id}
+              linkError={searchParams.link_error ?? null}
+              linked={searchParams.linked ?? null}
+            />
 
             <DeleteAccountSection />
           </div>
