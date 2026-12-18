@@ -81,7 +81,7 @@
 | 코드 | **JetBrains Mono** | `"JetBrains Mono", "Fira Code", monospace` |
 
 > `frontend/src/app/layout.tsx`에서 `next/font/local`로 `public/fonts/HakgyoanSimAllimjang-{R,B}.otf`를 로드하고 `--font-hakgyoan` 변수로 노출한다.
-> `tailwind.config.ts`의 `sans`/`serif`/`display` 패밀리는 모두 이 폰트를 가리킨다. JetBrains Mono는 globals.css에서 Google Fonts로 불러온다.
+> `tailwind.config.ts`의 `sans`/`serif`/`display` 패밀리는 모두 `var(--font-hakgyoan)`(→ `-apple-system`, `sans-serif` 폴백)을 가리킨다. JetBrains Mono는 globals.css에서 Google Fonts로 불러온다.
 
 ### 계층 구조
 

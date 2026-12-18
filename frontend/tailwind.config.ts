@@ -34,9 +34,9 @@ const config: Config = {
         "body-strong":  "#252523",
       },
       fontFamily: {
-        sans:    ["HakgyoanSimAllimjang", "-apple-system", "sans-serif"],
-        serif:   ["HakgyoanSimAllimjang", "-apple-system", "sans-serif"],
-        display: ["HakgyoanSimAllimjang", "-apple-system", "sans-serif"],
+        sans:    ["var(--font-hakgyoan)", "-apple-system", "sans-serif"],
+        serif:   ["var(--font-hakgyoan)", "-apple-system", "sans-serif"],
+        display: ["var(--font-hakgyoan)", "-apple-system", "sans-serif"],
         mono:    ['"JetBrains Mono"', '"Fira Code"', "monospace"],
       },
       fontSize: {
