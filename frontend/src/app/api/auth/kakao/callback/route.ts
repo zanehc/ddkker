@@ -3,12 +3,16 @@ import { createClient } from "@/lib/supabase/server";
 import { decideKakaoLink, findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
 import { safeNext } from "@/lib/auth/redirect";
 import { adminClient } from "@/lib/server/admin-client";
+import { appTicketSecret, isChallenge, signAppTicket } from "@/lib/auth/app-ticket";
+import { signInOnResponse } from "@/lib/server/route-session";
+import { AUTH_CALLBACK } from "@/lib/native/oauth";
 import { NextRequest, NextResponse } from "next/server";
 
 function clearOAuthCookies(response: NextResponse) {
   response.cookies.delete("kakao_oauth_state");
   response.cookies.delete("kakao_oauth_next");
   response.cookies.delete("kakao_oauth_mode");
+  response.cookies.delete("kakao_oauth_app");
   return response;
 }
 
@@ -66,6 +70,45 @@ async function handleLink(origin: string, code: string): Promise<NextResponse> {
 }
 
 /**
+ * 앱으로 돌아가는 화면. 바로 앱을 열어 보고, 브라우저가 막으면 버튼을 누르게 한다
+ * (사용자가 누른 이동은 막히지 않는다).
+ */
+function appReturnPage(deepLink: string): NextResponse {
+  const attr = deepLink.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const html = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>앱으로 돌아가기 - 딸깍테크닉</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
+    background: #faf9f5; color: #141413; text-align: center; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.6; color: #6c6a64; margin: 0 0 24px; word-break: keep-all; }
+  a { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 48px;
+    border-radius: 10px; background: #5B4FD9; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>로그인되었습니다</h1>
+    <p>앱으로 돌아갑니다. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
+    <a id="go" href="${attr}">앱으로 돌아가기</a>
+  </div>
+  <script>location.replace(document.getElementById("go").href);</script>
+</body>
+</html>`;
+  return new NextResponse(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+/**
  * Kakao OAuth 콜백 (2차 구현)
  * service role로 사용자 생성/조회 후 Supabase 세션 생성
  */
@@ -79,6 +122,7 @@ export async function GET(request: NextRequest) {
   const next = safeNext(request.cookies.get("kakao_oauth_next")?.value);
 
   const isLink = request.cookies.get("kakao_oauth_mode")?.value === "link";
+  const appChallenge = request.cookies.get("kakao_oauth_app")?.value;
 
   if (!code || !state || state !== savedState) {
     return clearOAuthCookies(
@@ -158,23 +202,18 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 매직 링크 토큰 발급 (service role)
-    const { data: sessionData, error: sessionError } =
-      await adminClient.auth.admin.generateLink({
-        type: "magiclink",
-        email: loginEmail,
-      });
-
-    const tokenHash = sessionData?.properties?.hashed_token;
-    if (sessionError || !tokenHash) {
-      throw new Error("세션 생성 실패");
+    // 앱에서 연 로그인: 세션은 앱 웹뷰에서 만들어야 한다. 서명한 티켓을 들려 앱으로 돌려보낸다.
+    if (isChallenge(appChallenge)) {
+      const ticket = signAppTicket({ uid: userId, challenge: appChallenge }, appTicketSecret());
+      const qs = new URLSearchParams({ ticket, next });
+      return clearOAuthCookies(appReturnPage(`${AUTH_CALLBACK}?${qs.toString()}`));
     }
 
-    // 쿠키 정리 후 리다이렉트
-    const response = NextResponse.redirect(
-      `${origin}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=${encodeURIComponent(next)}`
-    );
-
+    // 웹: 이 응답에 바로 세션을 심는다(토큰을 주소에 싣지 않는다).
+    const response = NextResponse.redirect(`${origin}${next}`);
+    if (!(await signInOnResponse(request, response, loginEmail))) {
+      throw new Error("세션 생성 실패");
+    }
     return clearOAuthCookies(response);
   } catch (error) {
     console.error("카카오 콜백 오류:", error);

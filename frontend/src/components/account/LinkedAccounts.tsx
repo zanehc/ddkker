@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { isNative } from "@/lib/native/bridge";
+import { startNativeGoogleLink } from "@/lib/native/login";
 
 const KAKAO_IN_USE = "이미 다른 계정에 연결된 카카오 계정입니다. 해당 계정으로 로그인해 주세요.";
 
@@ -21,6 +23,14 @@ export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: P
 
   async function linkGoogle() {
     setError(null);
+    if (isNative()) {
+      try {
+        await startNativeGoogleLink("/mypage");
+      } catch {
+        setError("Google 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+      }
+      return;
+    }
     const supabase = createClient();
     const { error: err } = await supabase.auth.linkIdentity({
       provider: "google",
@@ -64,12 +74,16 @@ export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: P
             {r.linked ? (
               <span className="text-xs font-semibold text-primary">연결됨</span>
             ) : r.href ? (
-              <a
-                href={r.href}
-                className="inline-flex items-center min-h-[44px] px-3 text-xs font-semibold text-primary hover:underline"
-              >
-                연결하기
-              </a>
+              <>
+                <a
+                  href={r.href}
+                  className="inline-flex items-center min-h-[44px] px-3 text-xs font-semibold text-primary hover:underline [.is-native-app_&]:hidden"
+                >
+                  연결하기
+                </a>
+                {/* 앱: 카카오 연결은 로그인된 브라우저가 필요해 웹에서만 된다 */}
+                <span className="hidden [.is-native-app_&]:inline text-xs text-muted">웹사이트에서 연결</span>
+              </>
             ) : r.action ? (
               <button
                 type="button"
