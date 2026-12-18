@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/server/authz";
 import { adminClient } from "@/lib/server/admin-client";
 import { revalidatePath } from "next/cache";
+import { inquiryPush, sendPush } from "@/lib/server/push";
 import Link from "next/link";
 import {
   PROJECT_TYPE_LABELS,
@@ -53,12 +54,22 @@ async function updateInquiry(formData: FormData) {
   };
   if (source && (SOURCES as string[]).includes(source)) patch.source = source;
 
+  const { data: before } = await adminClient
+    .from("project_inquiries")
+    .select("status, user_id")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await adminClient
     .from("project_inquiries")
     .update(patch)
     .eq("id", id);
 
   if (!error) {
+    // 상태가 실제로 바뀌었을 때만 의뢰인에게 알린다(메모만 고친 경우 제외).
+    if (before?.user_id && before.status !== status) {
+      await sendPush([before.user_id], inquiryPush(STATUS_LABELS[status as InquiryStatus]));
+    }
     await adminClient.rpc("log_admin_action", {
       p_action: "inquiry_updated",
       p_table: "project_inquiries",

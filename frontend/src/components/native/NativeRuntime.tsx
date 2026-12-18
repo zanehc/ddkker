@@ -14,6 +14,8 @@ import {
 import { CLOSE_OVERLAY_EVENT, OVERLAY_SELECTOR, decideBack } from '@/lib/native/back'
 import { classifyLink } from '@/lib/native/links'
 import { handleAuthUrl } from '@/lib/native/login'
+import { listenPush, registerPush } from '@/lib/native/push'
+import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/lib/toast'
 
 /**
@@ -23,6 +25,7 @@ import { showToast } from '@/lib/toast'
  *   - 바깥 주소·자료 내려받기 링크는 시스템 브라우저로
  *   - Android 뒤로가기: 전체 화면 → 열린 시트·모달 → 앞 화면 → 더 없으면 종료
  *   - 상태바 색, 오프라인 알림
+ *   - 푸시 알림: 로그인돼 있으면 기기 등록, 알림을 누르면 그 화면으로
  *   - 소셜 로그인 뒤 앱으로 돌아온 주소 처리(앱이 꺼져 있다가 그 주소로 켜진 경우 포함)
  */
 export function NativeRuntime() {
@@ -101,6 +104,14 @@ export function NativeRuntime() {
         )
       )
     }
+
+    // 푸시: 지금 로그인돼 있으면 등록하고, 이 화면에서 로그인하면(이메일 로그인 등) 그때 등록한다.
+    cleanups.push(listenPush())
+    void registerPush().catch(() => {})
+    const { data: authSub } = createClient().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN') void registerPush().catch(() => {})
+    })
+    cleanups.push(() => authSub.subscription.unsubscribe())
 
     return () => cleanups.forEach((fn) => fn())
   }, [])

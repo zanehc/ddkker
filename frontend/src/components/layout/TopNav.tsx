@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCloseOverlay } from "@/lib/native/use-close-overlay";
+import { unregisterPush } from "@/lib/native/push";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -83,6 +84,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
   async function handleSignOut() {
     const supabase = createClient();
+    await unregisterPush(); // 앱: 이 기기로 더 이상 알림이 가지 않게(로그인 상태일 때 불러야 한다)
     await supabase.auth.signOut();
     setUser(null);
     setMenuOpen(false);
