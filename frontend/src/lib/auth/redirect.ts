@@ -2,6 +2,7 @@
 export function safeNext(next: string | null | undefined): string {
   if (!next) return "/";
   if (!next.startsWith("/")) return "/";
+  if (/[\x00-\x1f\x7f\\]/.test(next)) return "/";
   if (next.startsWith("//") || next.startsWith("/\\")) return "/";
   return next;
 }

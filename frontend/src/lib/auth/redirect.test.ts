@@ -17,4 +17,18 @@ describe("safeNext", () => {
     expect(safeNext(undefined)).toBe("/");
     expect(safeNext("")).toBe("/");
   });
+  it("rejects control characters and backslashes anywhere", () => {
+    expect(safeNext("/\t/evil.com")).toBe("/");
+    expect(safeNext("/\n/evil.com")).toBe("/");
+    expect(safeNext("/a\\b")).toBe("/");
+  });
+  it("keeps percent-encoded values unchanged", () => {
+    expect(safeNext("/%09/evil.com")).toBe("/%09/evil.com");
+  });
+  it("always resolves to the same origin", () => {
+    const nasty = ["//evil.com", "/\t/evil.com", "/\n/evil.com", "/\r/evil.com", "/\\evil.com", "/%09/evil.com", "https://evil.com", "/a\\b", "\t//evil.com", "javascript:alert(1)"];
+    for (const x of nasty) {
+      expect(new URL(safeNext(x), "https://ddkker.com").origin).toBe("https://ddkker.com");
+    }
+  });
 });
