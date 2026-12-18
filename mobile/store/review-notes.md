@@ -39,7 +39,7 @@ ddkker (딸깍테크닉) is a Korean-language learning app for "vibe coding": bu
 3. NO PURCHASES IN THE APP
 - The app has no in-app purchase and sells nothing. No prices, purchase buttons or links to an external purchase flow are shown in the app.
 - Free courses are available to every user.
-- Some courses were bought earlier on our website by existing customers. Those users can watch what they already own after signing in (Guideline 3.1.3(b) Multiplatform Services). The demo account owns one such course so you can see this. A course the user does not own is simply shown as locked, with no call to action.
+- Some courses were bought earlier on our website by existing customers. Those users can watch what they already own after signing in (Guideline 3.1.3(b) Multiplatform Services). The demo account owns all such courses so you can see this. A course the user does not own (visible when signed out or with a new account) is simply shown as locked, with no call to action.
 - "외주 의뢰" (request custom development) is an inquiry form for a real-world service delivered outside the app; nothing is paid in the app.
 
 4. ACCOUNT DELETION (5.1.1(v))
@@ -71,7 +71,7 @@ Distributed in South Korea only. The interface is in Korean.
 - 안내 문구:
 
 ```
-Use the email and password boxes on the login screen (마이 tab > 로그인). The account owns one course so locked lessons can be opened. No payment is possible in the app.
+Use the email and password boxes on the login screen (마이 tab > 로그인). The account owns every paid course so all lessons can be opened. No payment is possible in the app.
 ```
 
 ## 반려에 대비
