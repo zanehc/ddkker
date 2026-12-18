@@ -1,12 +1,16 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { adminClient } from "@/lib/server/admin-client";
+import { removeDeviceTokensOnDelete, revokeAppleOnDelete } from "@/lib/server/deletion-hooks";
 
 /**
  * 계정 삭제 전에 실행할 훅(Apple 토큰 revoke, 푸시 토큰 삭제 등).
  * 순서대로 실행하며 하나라도 실패하면 삭제를 중단한다.
  */
-export const beforeDeleteHooks: Array<(userId: string) => Promise<void>> = [];
+export const beforeDeleteHooks: Array<(userId: string) => Promise<void>> = [
+  (userId) => revokeAppleOnDelete(userId),
+  (userId) => removeDeviceTokensOnDelete(userId),
+];
 
 /**
  * 계정 삭제.

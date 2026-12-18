@@ -5,6 +5,7 @@ import { isInAppBrowser } from "@/lib/in-app-browser";
 import { EmailPasswordLoginForm } from "@/components/auth/EmailPasswordLoginForm";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
 import { KakaoLoginButton } from "@/components/auth/KakaoLoginButton";
+import { AppleLoginButton } from "@/components/auth/AppleLoginButton";
 import { BusinessInfo } from "@/components/legal/BusinessInfo";
 
 export const metadata = { title: "로그인 — 딸깍테크닉" };
@@ -56,6 +57,9 @@ export default function LoginPage({
             <span className="text-xs text-muted">또는</span>
             <div className="flex-1 h-px bg-hairline" />
           </div>
+
+          {/* Apple — iOS 앱에서만 보인다 */}
+          <AppleLoginButton next={next} />
 
           {/* Google */}
           <GoogleLoginButton next={next} />

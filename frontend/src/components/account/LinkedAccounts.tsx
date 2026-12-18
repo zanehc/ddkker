@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isNative } from "@/lib/native/bridge";
 import { startNativeGoogleLink } from "@/lib/native/login";
+import { AppleLoginCancelled, nativeAppleSignIn } from "@/lib/native/apple";
 
 const KAKAO_IN_USE = "이미 다른 계정에 연결된 카카오 계정입니다. 해당 계정으로 로그인해 주세요.";
 
@@ -39,12 +40,25 @@ export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: P
     if (err) setError("Google 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.");
   }
 
+  async function linkApple() {
+    setError(null);
+    try {
+      await nativeAppleSignIn("link");
+      window.location.replace("/mypage");
+    } catch (e) {
+      if (!(e instanceof AppleLoginCancelled)) {
+        setError(e instanceof Error ? e.message : "Apple 연결에 실패했습니다.");
+      }
+    }
+  }
+
   const rows: { key: string; label: string; linked: boolean; action?: () => void; href?: string }[] = [
     { key: "email", label: "이메일", linked: emailLinked },
     { key: "google", label: "Google", linked: googleLinked, action: linkGoogle },
     { key: "kakao", label: "카카오", linked: kakaoLinked, href: "/api/auth/kakao?mode=link" },
   ];
-  if (appleLinked) rows.push({ key: "apple", label: "Apple", linked: true });
+  // Apple 연결은 iOS 앱에서만 할 수 있다. 이미 연결돼 있으면 어디서나 표시한다.
+  rows.push({ key: "apple", label: "Apple", linked: appleLinked, action: linkApple });
 
   const message =
     linkError === "kakao_in_use"
@@ -69,7 +83,14 @@ export function LinkedAccounts({ identities, kakaoLinked, linkError, linked }: P
       )}
       <ul className="flex flex-col divide-y divide-hairline">
         {rows.map((r) => (
-          <li key={r.key} className="flex items-center justify-between py-3 min-h-[44px]">
+          <li
+            key={r.key}
+            className={
+              r.key === "apple" && !r.linked
+                ? "hidden [.is-ios_&]:flex items-center justify-between py-3 min-h-[44px]"
+                : "flex items-center justify-between py-3 min-h-[44px]"
+            }
+          >
             <span className="text-sm text-ink">{r.label}</span>
             {r.linked ? (
               <span className="text-xs font-semibold text-primary">연결됨</span>

@@ -70,6 +70,12 @@ const config: CapacitorConfig = {
       style: 'LIGHT', // 밝은 배경 위 어두운 글자
       backgroundColor: BG,
     },
+    // 로그인: Sign in with Apple(iOS)만 네이티브로 쓴다. 구글·카카오는 시스템 브라우저로 한다.
+    // 쓰지 않는 제공자의 SDK 는 앱에 넣지 않는다.
+    SocialLogin: {
+      providers: { google: false, apple: true, facebook: false, twitter: false },
+      logLevel: 1,
+    },
     Keyboard: {
       resize: 'native',
       resizeOnFullScreen: true,
