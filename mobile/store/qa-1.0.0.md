@@ -28,7 +28,9 @@
 | 웹 `npm test`(148건)·type-check·lint·`next build` | ✅ |
 | Android `bundleRelease` 서명(`jarsigner -verify`) | ✅ |
 | iOS `archive` → `exportArchive`(App Store 배포, aps-environment production, Sign in with Apple) | ✅ |
-| Android 에뮬레이터 구동, Firebase 초기화·토큰 수신 | ✅ (디버그 빌드) |
+| Android 에뮬레이터(서명한 릴리스 빌드): 데모 계정 로그인 → 알림 권한 요청 → 기기 토큰 등록 | ✅ |
+| 같은 에뮬레이터: 운영 서버가 보낸 댓글 알림 수신(아이콘·제목·본문) → 눌러서 해당 글로 이동 | ✅ |
+| Play Console 이 AAB 를 접수(내부 테스트 `1 (1.0.0)`) | ✅ |
 | iOS 시뮬레이터 구동, 로그인 화면(Apple·Google) | ✅ (디버그 빌드) |
 
 ## 실기기에서 확인할 것 (자동으로 볼 수 없는 것)
