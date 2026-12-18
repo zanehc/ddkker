@@ -1,7 +1,8 @@
 import { requireAdmin } from "@/lib/server/authz";
 import { adminClient } from "@/lib/server/admin-client";
 import { revalidatePath } from "next/cache";
-import { inquiryPush, sendPush } from "@/lib/server/push";
+import { inquiryPush, pushCredentialsForRequest, sendPush } from "@/lib/server/push";
+import { background } from "@/lib/server/background";
 import Link from "next/link";
 import {
   PROJECT_TYPE_LABELS,
@@ -68,7 +69,8 @@ async function updateInquiry(formData: FormData) {
   if (!error) {
     // 상태가 실제로 바뀌었을 때만 의뢰인에게 알린다(메모만 고친 경우 제외).
     if (before?.user_id && before.status !== status) {
-      await sendPush([before.user_id], inquiryPush(STATUS_LABELS[status as InquiryStatus]));
+      const credentials = await pushCredentialsForRequest();
+      background(sendPush([before.user_id], inquiryPush(STATUS_LABELS[status as InquiryStatus]), { credentials }));
     }
     await adminClient.rpc("log_admin_action", {
       p_action: "inquiry_updated",

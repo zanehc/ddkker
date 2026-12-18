@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { postRatelimit, checkRateLimit } from "@/lib/ratelimit";
 import { NextRequest, NextResponse } from "next/server";
 import { adminClient } from "@/lib/server/admin-client";
-import { commentPush, sendPush } from "@/lib/server/push";
+import { commentPush, pushCredentialsForRequest, sendPush } from "@/lib/server/push";
+import { background } from "@/lib/server/background";
 
 export async function GET(req: NextRequest) {
   const supabase = createClient();
@@ -76,20 +77,23 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // 글쓴이에게 알림(내 글에 내가 단 댓글, 글쓴이가 차단한 사람의 댓글은 제외). 실패해도 댓글은 이미 저장됐다.
-  if (post.user_id && post.user_id !== user.id) {
-    const { data: blocked } = await adminClient
-      .from("user_blocks")
-      .select("blocker_id")
-      .eq("blocker_id", post.user_id)
-      .eq("blocked_id", user.id)
-      .maybeSingle();
-    if (!blocked) {
-      await sendPush(
-        [post.user_id],
-        commentPush({ postId: post.id, postTitle: post.title ?? "", comment: content.trim() })
-      );
-    }
+  // 글쓴이에게 알림(내 글에 내가 단 댓글, 글쓴이가 차단한 사람의 댓글은 제외).
+  // 응답을 붙잡지 않는다 — 댓글은 이미 저장됐고, 알림이 늦거나 실패해도 작성자는 기다릴 이유가 없다.
+  const authorId = post.user_id;
+  if (authorId && authorId !== user.id) {
+    const note = commentPush({ postId: post.id, postTitle: post.title ?? "", comment: content.trim() });
+    const credentials = await pushCredentialsForRequest();
+    background(
+      (async () => {
+        const { data: blocked } = await adminClient
+          .from("user_blocks")
+          .select("blocker_id")
+          .eq("blocker_id", authorId)
+          .eq("blocked_id", user.id)
+          .maybeSingle();
+        if (!blocked) await sendPush([authorId], note, { credentials });
+      })()
+    );
   }
 
   return NextResponse.json({ id: data.id }, { status: 201 });

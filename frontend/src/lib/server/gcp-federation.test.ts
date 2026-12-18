@@ -45,6 +45,8 @@ describe("federatedAccessToken", () => {
 
     expect(result).toEqual({ accessToken: "sa-token", expiresAt: Date.parse("2026-12-18T12:00:00Z") });
     expect(calls).toHaveLength(2);
+    // 두 요청 모두 제한 시간이 걸려 있어야 한다
+    expect(calls.every((c) => c.init.signal instanceof AbortSignal)).toBe(true);
 
     expect(calls[0].url).toBe("https://sts.googleapis.com/v1/token");
     const sts = JSON.parse(String(calls[0].init.body));

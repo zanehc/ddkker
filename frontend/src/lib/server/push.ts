@@ -22,6 +22,8 @@ export type PushNote = { title: string; body: string; path: string };
 const FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging";
 const PAGE = 1000;
 const BATCH = 20;
+/** FCM·Google 이 응답하지 않을 때 요청이 끝없이 매달리지 않게 */
+const TIMEOUT_MS = 4000;
 
 export function buildFcmMessage(token: string, n: PushNote): object {
   // collapse-id 가 같으면 기기에서 앞의 알림을 덮어쓴다 — 같은 글의 댓글 알림이 쌓이지 않게.
@@ -94,6 +96,7 @@ async function serviceAccountCredentials(): Promise<Credentials | null> {
   const signature = crypto.sign("RSA-SHA256", Buffer.from(unsigned), sa.private_key.replace(/\\n/g, "\n")).toString("base64url");
   const res = await fetch(tokenUri, {
     method: "POST",
+    signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
@@ -142,6 +145,15 @@ export async function defaultCredentials({
   return { projectId: cfg.projectId, accessToken: result.accessToken };
 }
 
+/**
+ * 요청을 처리하는 동안 불러 둔다. 돌려주는 함수는 응답 뒤(background)에 불러도 된다 —
+ * Vercel 토큰은 요청 헤더에 실려 오므로, 응답을 보낸 뒤에는 읽지 못할 수 있다.
+ */
+export async function pushCredentialsForRequest(deps: CredentialDeps = {}): Promise<() => Promise<Credentials | null>> {
+  const captured = await (deps.oidcToken ?? vercelOidcToken)();
+  return () => defaultCredentials({ ...deps, oidcToken: async () => captured });
+}
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Deps = { db: { from: (table: string) => any }; fetchImpl: typeof fetch; credentials: () => Promise<Credentials | null> };
 
@@ -163,8 +175,9 @@ async function loadTokens(db: Deps["db"], userIds: string[] | "all"): Promise<st
 export async function sendPush(
   userIds: string[] | "all",
   n: PushNote,
-  deps: Deps = { db: adminClient, fetchImpl: fetch, credentials: defaultCredentials }
+  overrides: Partial<Deps> = {}
 ): Promise<{ sent: number; failed: number }> {
+  const deps: Deps = { db: adminClient, fetchImpl: fetch, credentials: defaultCredentials, ...overrides };
   let sent = 0;
   let failed = 0;
   try {
@@ -181,6 +194,7 @@ export async function sendPush(
           try {
             const res = await deps.fetchImpl(url, {
               method: "POST",
+              signal: AbortSignal.timeout(TIMEOUT_MS),
               headers: { Authorization: `Bearer ${cred.accessToken}`, "Content-Type": "application/json" },
               body: JSON.stringify(buildFcmMessage(token, n)),
             });

@@ -1,4 +1,5 @@
 import { exchangeKakaoCode } from "@/lib/auth/kakao";
+import { appReturnHtml, isAppState, kakaoFailureTarget } from "@/lib/auth/app-return";
 import { createClient } from "@/lib/supabase/server";
 import { decideKakaoLink, findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
 import { safeNext } from "@/lib/auth/redirect";
@@ -69,40 +70,8 @@ async function handleLink(origin: string, code: string): Promise<NextResponse> {
   }
 }
 
-/**
- * 앱으로 돌아가는 화면. 바로 앱을 열어 보고, 브라우저가 막으면 버튼을 누르게 한다
- * (사용자가 누른 이동은 막히지 않는다).
- */
-function appReturnPage(deepLink: string): NextResponse {
-  const attr = deepLink.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-  const html = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>앱으로 돌아가기 - 딸깍테크닉</title>
-<style>
-  html, body { height: 100%; margin: 0; }
-  body { display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
-    font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", Roboto, sans-serif;
-    background: #faf9f5; color: #141413; text-align: center; }
-  h1 { font-size: 20px; margin: 0 0 8px; }
-  p { font-size: 15px; line-height: 1.6; color: #6c6a64; margin: 0 0 24px; word-break: keep-all; }
-  a { display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 48px;
-    border-radius: 10px; background: #5B4FD9; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
-</style>
-</head>
-<body>
-  <div>
-    <h1>로그인되었습니다</h1>
-    <p>앱으로 돌아갑니다. 자동으로 넘어가지 않으면 아래 버튼을 눌러 주세요.</p>
-    <a id="go" href="${attr}">앱으로 돌아가기</a>
-  </div>
-  <script>location.replace(document.getElementById("go").href);</script>
-</body>
-</html>`;
-  return new NextResponse(html, {
+function appReturnPage(deepLink: string, opts: { failed?: boolean } = {}): NextResponse {
+  return new NextResponse(appReturnHtml(deepLink, opts), {
     status: 200,
     headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
   });
@@ -124,12 +93,18 @@ export async function GET(request: NextRequest) {
   const isLink = request.cookies.get("kakao_oauth_mode")?.value === "link";
   const appChallenge = request.cookies.get("kakao_oauth_app")?.value;
 
-  if (!code || !state || state !== savedState) {
+  // 앱에서 연 로그인인가. 쿠키가 사라진 경우에도 state 의 표시로 알 수 있다.
+  const inApp = !isLink && (isChallenge(appChallenge) || isAppState(state));
+  const fail = (reason: string) => {
+    const target = kakaoFailureTarget({ origin, isLink, inApp, reason });
     return clearOAuthCookies(
-      NextResponse.redirect(
-        isLink ? `${origin}/mypage?link_error=kakao_failed` : `${origin}/?error=kakao_state_mismatch`
-      )
+      target.kind === "app" ? appReturnPage(target.deepLink, { failed: true }) : NextResponse.redirect(target.url)
     );
+  };
+
+  if (!code || !state || state !== savedState) {
+    // 동의 화면에서 취소하면 code 없이 error 만 온다.
+    return fail(searchParams.get("error") ? "kakao_cancelled" : "kakao_state_mismatch");
   }
 
   if (isLink) return handleLink(origin, code);
@@ -217,6 +192,6 @@ export async function GET(request: NextRequest) {
     return clearOAuthCookies(response);
   } catch (error) {
     console.error("카카오 콜백 오류:", error);
-    return clearOAuthCookies(NextResponse.redirect(`${origin}/?error=kakao_auth_failed`));
+    return fail("kakao_auth_failed");
   }
 }

@@ -5,6 +5,8 @@ import { safeNext } from "@/lib/auth/redirect";
 import { pushConfigured, sendPush } from "@/lib/server/push";
 
 export const revalidate = 0;
+// 전체 발송은 기기 수만큼 걸린다 — 기본 제한(10~15초)에 잘리지 않게.
+export const maxDuration = 60;
 export const metadata = { title: "푸시 알림" };
 
 /** 앱을 설치하고 알림을 허용한 모든 기기에 공지를 보낸다. */

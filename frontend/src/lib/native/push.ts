@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/client'
 import { safeNext } from '@/lib/auth/redirect'
 import { listen, platform, plugin, type AppPlugin, type MaybeListener } from './bridge'
+import { dropPush, hasLeftoverRegistration, PUSH_KEYS, type PushStore } from './push-core'
 
 /**
  * 앱 푸시 알림 (브라우저 전용). @capacitor-firebase/messaging 플러그인을 쓴다.
@@ -22,9 +23,9 @@ interface MessagingPlugin {
   ) => MaybeListener
 }
 
-const TOKEN_KEY = 'ddkker:push-token'
-const SENT_KEY = 'ddkker:push-sent-at'
-const USER_KEY = 'ddkker:push-user'
+const TOKEN_KEY = PUSH_KEYS.token
+const SENT_KEY = PUSH_KEYS.sentAt
+const USER_KEY = PUSH_KEYS.user
 const DAY_MS = 24 * 60 * 60 * 1000
 
 const messaging = () => plugin<MessagingPlugin>('FirebaseMessaging')
@@ -88,27 +89,42 @@ export async function registerPush(): Promise<void> {
   if (!fresh) await sendToken(token, userId)
 }
 
+const store: PushStore = { get: read, set: write }
+
+function drop(fm: MessagingPlugin, server: boolean): Promise<void> {
+  return dropPush(
+    {
+      store,
+      deleteServerToken: async (token) => {
+        await fetch('/api/devices', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+          signal: AbortSignal.timeout(4000), // 네트워크가 느려도 로그아웃 버튼이 멈춘 것처럼 보이지 않게
+        })
+      },
+      // 기기 쪽 토큰도 버린다 — 다음 로그인 때 새 토큰을 받는다.
+      deleteDeviceToken: () => fm.deleteToken(),
+    },
+    { server }
+  )
+}
+
 /** 로그아웃 직전에 부른다(아직 로그인 상태여야 서버가 받아 준다). */
 export async function unregisterPush(): Promise<void> {
   const fm = messaging()
+  if (fm) await drop(fm, true)
+}
+
+/**
+ * 앱 밖에서 로그아웃된 경우(웹에서 로그아웃, 세션 만료) 이 기기의 등록을 정리한다.
+ * 앱을 켤 때와 세션이 사라졌을 때 부른다.
+ */
+export async function cleanupPushIfSignedOut(): Promise<void> {
+  const fm = messaging()
   if (!fm) return
-  const token = read(TOKEN_KEY)
-  write(TOKEN_KEY, null)
-  write(SENT_KEY, null)
-  write(USER_KEY, null)
-  try {
-    if (token) {
-      await fetch('/api/devices', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token }),
-      })
-    }
-    // 기기 쪽 토큰도 버린다 — 다음 로그인 때 새 토큰을 받는다.
-    await fm.deleteToken()
-  } catch {
-    /* 네트워크가 없어도 로그아웃은 계속한다. 남은 토큰은 다음 로그인 때 주인이 바뀐다. */
-  }
+  const { data } = await createClient().auth.getSession()
+  if (hasLeftoverRegistration(store, !!data.session)) await drop(fm, false)
 }
 
 /** 알림을 눌렀을 때 그 화면으로 가고, 토큰이 바뀌면 서버에 알린다. 정리 함수를 돌려준다. */

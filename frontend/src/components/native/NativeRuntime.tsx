@@ -12,9 +12,10 @@ import {
   type StatusBarPlugin,
 } from '@/lib/native/bridge'
 import { CLOSE_OVERLAY_EVENT, OVERLAY_SELECTOR, decideBack } from '@/lib/native/back'
+import { resolveDownload } from '@/lib/native/download'
 import { classifyLink } from '@/lib/native/links'
 import { handleAuthUrl } from '@/lib/native/login'
-import { listenPush, registerPush } from '@/lib/native/push'
+import { cleanupPushIfSignedOut, listenPush, registerPush } from '@/lib/native/push'
 import { createClient } from '@/lib/supabase/client'
 import { showToast } from '@/lib/toast'
 
@@ -55,7 +56,12 @@ export function NativeRuntime() {
       e.preventDefault()
       const url = new URL(href, location.href).href
       if (kind === 'scheme') location.href = url
-      else void openExternal(url)
+      else if (kind === 'download') {
+        // 시스템 브라우저는 로그인돼 있지 않다 — 웹뷰가 파일 주소를 받아 넘긴다.
+        void resolveDownload(url, location.origin).then((r) =>
+          r.ok ? openExternal(r.url) : showToast(r.message)
+        )
+      } else void openExternal(url)
     }
     document.addEventListener('click', onClick)
 
@@ -107,9 +113,13 @@ export function NativeRuntime() {
 
     // 푸시: 지금 로그인돼 있으면 등록하고, 이 화면에서 로그인하면(이메일 로그인 등) 그때 등록한다.
     cleanups.push(listenPush())
-    void registerPush().catch(() => {})
+    // 앱 밖에서 로그아웃됐으면(웹에서 로그아웃, 세션 만료) 이 기기로 알림이 더 가지 않게 정리한다.
+    void cleanupPushIfSignedOut()
+      .then(() => registerPush())
+      .catch(() => {})
     const { data: authSub } = createClient().auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_IN') void registerPush().catch(() => {})
+      if (event === 'SIGNED_OUT') void cleanupPushIfSignedOut().catch(() => {})
     })
     cleanups.push(() => authSub.subscription.unsubscribe())
 

@@ -21,6 +21,9 @@ export type FederationConfig = {
 
 type Env = Record<string, string | undefined>;
 
+/** Google 이 응답하지 않을 때 요청이 끝없이 매달리지 않게 */
+const TIMEOUT_MS = 4000;
+
 export function federationConfig(env: Env = process.env): FederationConfig | null {
   const cfg = {
     projectId: env.GCP_PROJECT_ID?.trim(),
@@ -54,6 +57,7 @@ export async function federatedAccessToken(
   try {
     const sts = await fetchImpl("https://sts.googleapis.com/v1/token", {
       method: "POST",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         audience: `//iam.googleapis.com/projects/${cfg.projectNumber}/locations/global/workloadIdentityPools/${cfg.poolId}/providers/${cfg.providerId}`,
@@ -74,6 +78,7 @@ export async function federatedAccessToken(
       `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(cfg.serviceAccount)}:generateAccessToken`,
       {
         method: "POST",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { Authorization: `Bearer ${federated}`, "Content-Type": "application/json" },
         body: JSON.stringify({ scope: [scope] }),
       }

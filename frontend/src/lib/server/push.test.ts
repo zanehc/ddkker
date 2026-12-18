@@ -3,7 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/admin-client", () => ({ adminClient: {} }));
 
-import { buildFcmMessage, commentPush, defaultCredentials, inquiryPush, pushConfigured, sendPush } from "./push";
+import {
+  buildFcmMessage,
+  commentPush,
+  defaultCredentials,
+  inquiryPush,
+  pushConfigured,
+  pushCredentialsForRequest,
+  sendPush,
+} from "./push";
 
 const NOTE = { title: "새 댓글: 제목", body: "본문", path: "/community/7" };
 
@@ -141,6 +149,20 @@ describe("sendPush", () => {
   });
 });
 
+describe("발송 시간 제한", () => {
+  it("FCM 요청마다 제한 시간을 건다 (Google 이 멈춰도 요청이 끝없이 매달리지 않게)", async () => {
+    const { db } = fakeDb([{ user_id: "u1", token: "t1" }]);
+    const signals: unknown[] = [];
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      signals.push(init.signal);
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    await sendPush(["u1"], NOTE, { db, fetchImpl, credentials: async () => ({ projectId: "p", accessToken: "a" }) });
+    expect(signals).toHaveLength(1);
+    expect(signals[0]).toBeInstanceOf(AbortSignal);
+  });
+});
+
 describe("알림 문구", () => {
   it("댓글: 글 제목 30자·댓글 50자로 자르고 글로 이동한다", () => {
     expect(commentPush({ postId: 7, postTitle: "가".repeat(40), comment: "나".repeat(80) })).toEqual({
@@ -189,6 +211,23 @@ describe("발송 자격 (키 파일 또는 키 없는 제휴)", () => {
     expect(await defaultCredentials(deps)).toEqual({ projectId: "proj-1", accessToken: "sa-token" });
     expect(exchange).toHaveBeenCalledTimes(1);
     expect(seen).toEqual(["vercel-oidc"]);
+  });
+
+  it("요청 중에 받아 둔 Vercel 토큰을 응답 뒤(뒤에서 발송할 때)에도 쓴다", async () => {
+    const oidcToken = vi.fn(async () => "captured-oidc");
+    const seen: string[] = [];
+    const exchange = async (oidc: string) => {
+      seen.push(oidc);
+      return { accessToken: "sa-token-3", expiresAt: Date.now() + 3600_000 };
+    };
+    const env = { ...GCP, GCP_PROJECT_ID: "proj-3" };
+
+    const credentials = await pushCredentialsForRequest({ env, oidcToken, exchange });
+    expect(oidcToken).toHaveBeenCalledTimes(1); // 요청 중에 한 번만 읽는다
+
+    expect(await credentials()).toEqual({ projectId: "proj-3", accessToken: "sa-token-3" });
+    expect(oidcToken).toHaveBeenCalledTimes(1); // 나중에는 요청 헤더를 다시 읽지 않는다
+    expect(seen).toEqual(["captured-oidc"]);
   });
 
   it("Vercel 밖(토큰 없음)이면 조용히 건너뛴다", async () => {
