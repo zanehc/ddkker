@@ -37,6 +37,7 @@ const FOOTER_LINKS = [
       { label: "이용약관", href: "/terms" },
       { label: "개인정보처리방침", href: "/privacy" },
       { label: "환불정책", href: "/refund" },
+      { label: "계정 삭제 안내", href: "/account-deletion" },
     ],
   },
 ] as const;
@@ -45,7 +46,14 @@ const FOOTER_LINKS = [
  * Footer — surface-dark 배경, on-dark-soft 텍스트
  * DESIGN.md: 4열 링크 + 딸깍테크닉 로고, 수직 패딩 64px
  */
-export function Footer() {
+export function Footer({ isApp = false }: { isApp?: boolean }) {
+  const sections = isApp
+    ? FOOTER_LINKS.map((s) =>
+        s.heading === "프리미엄"
+          ? { heading: "자료", links: [{ label: "자료실", href: "/resources" }] }
+          : s
+      )
+    : FOOTER_LINKS;
   return (
     <footer className="bg-surface-dark text-on-dark-soft">
       <div className="container-site py-16">
@@ -65,7 +73,7 @@ export function Footer() {
 
         {/* 링크 그리드 */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-          {FOOTER_LINKS.map((section) => (
+          {sections.map((section) => (
             <div key={section.heading}>
               <h3 className="text-xs font-semibold uppercase tracking-widest text-on-dark mb-4">
                 {section.heading}

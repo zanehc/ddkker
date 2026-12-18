@@ -1,5 +1,6 @@
 import { getKakaoLoginUrl } from "@/lib/auth/kakao";
 import { NextRequest, NextResponse } from "next/server";
+import { safeNext } from "@/lib/auth/redirect";
 import crypto from "crypto";
 
 /**
@@ -7,6 +8,11 @@ import crypto from "crypto";
  * state cookie를 설정하고 카카오 인증 페이지로 리다이렉트
  */
 export async function GET(request: NextRequest) {
+  // 연결 모드는 세션 확인이 필요한 별도 라우트에서 처리
+  if (request.nextUrl.searchParams.get("mode") === "link") {
+    return NextResponse.redirect(new URL("/api/auth/kakao/link", request.url));
+  }
+
   // CSRF 방지용 state 생성
   const state = crypto.randomBytes(16).toString("hex");
 
@@ -23,8 +29,11 @@ export async function GET(request: NextRequest) {
     path: "/",
   });
 
+  // 로그인 모드: 이전 연결 시도의 mode 쿠키가 남아 있지 않도록 제거
+  response.cookies.delete("kakao_oauth_mode");
+
   // next 파라미터 저장 (로그인 후 돌아갈 경로)
-  const next = request.nextUrl.searchParams.get("next") ?? "/";
+  const next = safeNext(request.nextUrl.searchParams.get("next"));
   response.cookies.set("kakao_oauth_next", next, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

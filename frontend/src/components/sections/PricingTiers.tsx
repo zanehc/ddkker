@@ -40,7 +40,8 @@ const TIERS = [
   },
 ] as const;
 
-export function PricingTiers() {
+export function PricingTiers({ isApp = false }: { isApp?: boolean }) {
+  if (isApp) return null;
   return (
     <section className="bg-canvas py-20">
       <div className="max-w-[1200px] mx-auto px-6">

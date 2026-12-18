@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
+import { appRedirect, isAppUserAgent } from "@/lib/app-context";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({
@@ -31,6 +32,17 @@ export async function middleware(request: NextRequest) {
 
   // 세션 갱신 (토큰 만료 시 자동 refresh)
   await supabase.auth.getUser();
+
+  const target = appRedirect(
+    request.nextUrl.pathname,
+    isAppUserAgent(request.headers.get("user-agent"))
+  );
+  if (target) {
+    const redirect = NextResponse.redirect(new URL(target, request.url));
+    // 세션 갱신으로 설정된 쿠키를 리다이렉트 응답에도 복사
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
 
   return response;
 }

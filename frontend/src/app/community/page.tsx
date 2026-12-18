@@ -1,9 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 import type { Post } from "@/types";
 
-export const revalidate = 30;
+// 사용자별 차단 필터를 적용하므로 항상 동적 렌더링
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "커뮤니티",
@@ -44,16 +47,20 @@ export default async function CommunityPage({ searchParams }: PageProps) {
   }
 
   const { data: postsData } = await query;
-  const posts: PostWithProfile[] = (postsData ?? []) as unknown as PostWithProfile[];
 
-  // 현재 사용자 확인 (글쓰기 버튼 표시용)
+  // 현재 사용자 확인 (글쓰기 버튼·차단 필터용)
   const { data: { user } } = await supabase.auth.getUser();
+  const blockedIds = await getBlockedIds(supabase, user?.id);
+  const posts: PostWithProfile[] = filterBlocked(
+    (postsData ?? []) as unknown as PostWithProfile[],
+    blockedIds
+  );
 
   return (
     <main className="bg-canvas min-h-screen">
-      <div className="max-w-[1000px] mx-auto px-6 py-16">
+      <div className="max-w-[1000px] mx-auto px-6 py-10 md:py-16">
         {/* 헤더 */}
-        <div className="flex items-end justify-between mb-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
           <div>
             <h1 className="text-display-lg font-bold text-ink mb-2">
               커뮤니티
@@ -79,7 +86,7 @@ export default async function CommunityPage({ searchParams }: PageProps) {
             <Link
               key={board}
               href={board === "all" ? "/community" : `/community?board=${board}`}
-              className={`px-4 py-2 rounded-pill text-sm font-medium border transition-colors ${
+              className={`inline-flex items-center min-h-[44px] px-4 rounded-pill text-sm font-medium border transition-colors ${
                 activeBoard === board
                   ? "bg-primary text-white border-primary"
                   : "bg-canvas text-muted border-hairline hover:border-primary/40 hover:text-ink"
@@ -105,10 +112,13 @@ export default async function CommunityPage({ searchParams }: PageProps) {
         ) : (
           <div className="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden">
             {posts.map((post) => (
-              <Link
+              <div
                 key={post.id}
+                className="flex items-start bg-canvas hover:bg-surface-soft transition-colors"
+              >
+              <Link
                 href={`/community/${post.id}`}
-                className="flex items-start gap-4 px-5 py-4 bg-canvas hover:bg-surface-soft transition-colors"
+                className="flex flex-1 min-w-0 items-start gap-4 pl-5 py-4"
               >
                 {/* 게시판 배지 */}
                 <span
@@ -137,7 +147,7 @@ export default async function CommunityPage({ searchParams }: PageProps) {
                   </div>
                   <div className="flex items-center gap-3 mt-1">
                     <span className="text-xs text-muted">
-                      {post.profiles?.display_name ?? "익명"}
+                      {post.user_id === null ? "탈퇴한 회원" : (post.profiles?.display_name ?? "익명")}
                     </span>
                     <span className="text-xs text-muted">
                       {new Date(post.created_at).toLocaleDateString("ko-KR")}
@@ -148,6 +158,15 @@ export default async function CommunityPage({ searchParams }: PageProps) {
                   </div>
                 </div>
               </Link>
+              <div className="pr-2 pt-2 shrink-0">
+                <ReportBlockMenu
+                  targetType="post"
+                  targetId={post.id}
+                  authorId={post.user_id}
+                  currentUserId={user?.id ?? null}
+                />
+              </div>
+              </div>
             ))}
           </div>
         )}

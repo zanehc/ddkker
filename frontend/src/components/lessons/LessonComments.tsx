@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 
 type Row = {
   id: number;
@@ -29,11 +31,16 @@ export function LessonComments({
   lessonId,
   canComment,
   currentUserId,
+  isApp = false,
 }: {
   lessonId: number;
   canComment: boolean;
   currentUserId: string | null;
+  isApp?: boolean;
 }) {
+  const noPermissionMsg = isApp
+    ? "수강 중인 회원만 댓글을 작성할 수 있습니다."
+    : "이 강의를 구매한 회원만 댓글을 작성할 수 있습니다.";
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [content, setContent] = useState("");
@@ -49,9 +56,10 @@ export function LessonComments({
       .select(SELECT)
       .eq("lesson_id", lessonId)
       .order("created_at", { ascending: true });
-    setRows((data ?? []) as unknown as Row[]);
+    const blocked = await getBlockedIds(supabase, currentUserId);
+    setRows(filterBlocked((data ?? []) as unknown as Row[], blocked));
     setLoading(false);
-  }, [lessonId]);
+  }, [lessonId, currentUserId]);
 
   useEffect(() => {
     load();
@@ -77,7 +85,7 @@ export function LessonComments({
     if (insErr) {
       setError(
         insErr.code === "42501"
-          ? "이 강의를 구매한 회원만 댓글을 작성할 수 있습니다."
+          ? noPermissionMsg
           : "댓글 등록에 실패했습니다."
       );
       return;
@@ -114,16 +122,24 @@ export function LessonComments({
             />
           ) : (
             <span className="text-xs text-muted">
-              {(c.profiles?.display_name || "U")[0]}
+              {(c.user_id === null ? "탈" : (c.profiles?.display_name || "U"))[0]}
             </span>
           )}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-ink">
-              {c.profiles?.display_name || "사용자"}
+              {c.user_id === null ? "탈퇴한 회원" : (c.profiles?.display_name || "사용자")}
             </span>
             <span className="text-xs text-muted">{timeAgo(c.created_at)}</span>
+            <span className="ml-auto">
+              <ReportBlockMenu
+                targetType="lesson_comment"
+                targetId={c.id}
+                authorId={c.user_id}
+                currentUserId={currentUserId}
+              />
+            </span>
           </div>
           <p className="text-sm text-body mt-0.5 whitespace-pre-wrap break-words">
             {c.content}
@@ -199,7 +215,7 @@ export function LessonComments({
         </div>
       ) : (
         <p className="mb-6 text-sm text-muted bg-surface-soft border border-hairline rounded-md px-4 py-3">
-          이 강의를 구매한 회원만 댓글을 작성할 수 있습니다.
+          {noPermissionMsg}
         </p>
       )}
 

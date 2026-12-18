@@ -3,10 +3,18 @@ import { isUserAdmin } from "@/lib/server/authz";
 import { isExpired, daysLeft } from "@/lib/enrollment";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { LinkedAccounts } from "@/components/account/LinkedAccounts";
+import { DeleteAccountSection } from "@/components/account/DeleteAccountSection";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const dynamic = "force-dynamic";
 
-export default async function MyPage() {
+export default async function MyPage({
+  searchParams,
+}: {
+  searchParams: { link_error?: string; linked?: string };
+}) {
+  const isApp = isNativeAppRequest();
   const supabase = createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
@@ -74,7 +82,7 @@ export default async function MyPage() {
         <div className="mb-10 text-center md:text-left">
           <h1 className="text-display-sm font-serif text-ink mb-2">마이페이지</h1>
           <p className="text-muted text-sm font-sans">
-            계정 정보와 구매한 강의를 확인하세요.
+            {isApp ? "계정 정보와 수강 중인 강의를 확인하세요." : "계정 정보와 구매한 강의를 확인하세요."}
           </p>
         </div>
 
@@ -196,21 +204,21 @@ export default async function MyPage() {
                             : isExpired(c.expires_at)
                               ? `${new Date(c.expires_at!).toLocaleDateString("ko-KR")} 만료됨`
                               : c.expires_at
-                                ? `${new Date(c.granted_at).toLocaleDateString("ko-KR")} 구매 · ${new Date(c.expires_at).toLocaleDateString("ko-KR")}까지 (${daysLeft(c.expires_at)}일 남음)`
-                                : `${new Date(c.granted_at).toLocaleDateString("ko-KR")} 구매 · 무기한 수강`}
+                                ? `${new Date(c.granted_at).toLocaleDateString("ko-KR")} ${isApp ? "수강 시작" : "구매"} · ${new Date(c.expires_at).toLocaleDateString("ko-KR")}까지 (${daysLeft(c.expires_at)}일 남음)`
+                                : `${new Date(c.granted_at).toLocaleDateString("ko-KR")} ${isApp ? "수강 시작" : "구매"} · 무기한 수강`}
                         </p>
                       </div>
                       {isExpired(c.expires_at) ? (
-                        <Link
+                        isApp ? null : <Link
                           href={`/premium`}
-                          className="shrink-0 py-2 px-3 bg-surface-soft text-muted text-xs font-semibold rounded-md border border-hairline hover:text-ink transition-colors"
+                          className="shrink-0 inline-flex items-center min-h-[44px] px-3 bg-surface-soft text-muted text-xs font-semibold rounded-md border border-hairline hover:text-ink transition-colors"
                         >
                           재구매
                         </Link>
                       ) : (
                         <Link
                           href={`/courses/${c.slug}`}
-                          className="shrink-0 py-2 px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
+                          className="shrink-0 inline-flex items-center min-h-[44px] px-3 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
                         >
                           수강하기
                         </Link>
@@ -221,14 +229,14 @@ export default async function MyPage() {
               ) : (
                 <div className="text-center py-8">
                   <p className="text-muted text-sm mb-4">
-                    아직 구매한 프리미엄 강의가 없습니다.
+                    {isApp ? "수강 중인 프리미엄 강의가 없습니다." : "아직 구매한 프리미엄 강의가 없습니다."}
                   </p>
-                  <Link
+                  {!isApp && <Link
                     href="/premium"
-                    className="inline-block py-2.5 px-4 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
+                    className="inline-flex items-center min-h-[44px] px-4 bg-primary text-white text-xs font-semibold rounded-md hover:bg-primary-active transition-colors"
                   >
                     프리미엄 강의 보러가기
-                  </Link>
+                  </Link>}
                 </div>
               )}
             </div>
@@ -262,12 +270,21 @@ export default async function MyPage() {
                 </Link>
                 <div className="p-4 bg-canvas border border-hairline rounded-md flex justify-between items-center text-sm text-body">
                   <span>고객 문의 (FAQ)</span>
-                  <Link href="/faq" className="text-primary hover:underline text-xs">
+                  <Link href="/faq" className="inline-flex items-center min-h-[44px] pl-3 text-primary hover:underline text-xs">
                     이동하기
                   </Link>
                 </div>
               </div>
             </div>
+
+            <LinkedAccounts
+              identities={(user.identities ?? []).map((i) => i.provider)}
+              kakaoLinked={!!profile?.kakao_id}
+              linkError={searchParams.link_error ?? null}
+              linked={searchParams.linked ?? null}
+            />
+
+            <DeleteAccountSection />
           </div>
         </div>
       </div>

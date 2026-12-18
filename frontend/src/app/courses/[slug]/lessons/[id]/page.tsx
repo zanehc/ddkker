@@ -4,6 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonComments } from "@/components/lessons/LessonComments";
 import { activeEnrollmentFilter } from "@/lib/enrollment";
+import { isNativeAppRequest } from "@/lib/server/app-context";
+import { getAdjacentLessons } from "@/lib/lesson-nav";
+import { LessonNav } from "@/components/lessons/LessonNav";
+import { LessonPlayer } from "@/components/lessons/LessonPlayer";
+import { CurriculumSheet } from "@/components/lessons/CurriculumSheet";
 
 export const dynamic = "force-dynamic";
 
@@ -80,22 +85,64 @@ export default async function LessonWatchPage({ params }: PageProps) {
           <div className="border border-hairline rounded-xl p-12 text-center bg-surface-soft">
             <div className="text-3xl mb-3">🔒</div>
             <h1 className="text-title-lg font-bold text-ink mb-2">{lesson.title}</h1>
-            <p className="text-muted text-sm mb-6">
-              이 수업은 강의를 구매한 회원만 시청할 수 있습니다.
-            </p>
-            <Link
-              href="/premium"
-              className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
-            >
-              프리미엄에서 구매하기
-            </Link>
+            {isNativeAppRequest() ? (
+              <>
+                <p className="text-muted text-sm mb-6">
+                  수강 중인 계정으로 로그인하면 시청할 수 있습니다.
+                </p>
+                {!user && (
+                  <Link
+                    href={`/auth/login?next=${encodeURIComponent(`/courses/${course.slug}/lessons/${lessonId}`)}`}
+                    className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
+                  >
+                    로그인
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-muted text-sm mb-6">
+                  이 수업은 강의를 구매한 회원만 시청할 수 있습니다.
+                </p>
+                <Link
+                  href="/premium"
+                  className="inline-block py-3 px-6 bg-primary text-white text-sm font-semibold rounded-md hover:bg-primary-active transition-colors"
+                >
+                  프리미엄에서 구매하기
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </main>
     );
   }
 
-  const hasVideo = !!lesson.video_url;
+  // 목차 + 진도 (lesson_progress 미적용/오류 시 빈 값으로 처리)
+  const { data: siblingRows } = await adminClient
+    .from("lessons")
+    .select("id, title, sort_order, tier")
+    .eq("course_id", course.id)
+    .eq("published", true)
+    .order("sort_order", { ascending: true });
+  const siblings = siblingRows ?? [];
+  let completedIds = new Set<number>();
+  if (user) {
+    const { data: prog } = await supabase
+      .from("lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", user.id)
+      .in("lesson_id", siblings.map((l) => l.id));
+    completedIds = new Set((prog ?? []).map((p) => p.lesson_id as number));
+  }
+  const { prev, next } = getAdjacentLessons(siblings, lessonId);
+  const courseOpen = course.tier === "free" || enrolled || isAdmin;
+  const curriculumItems = siblings.map((l) => ({
+    id: l.id,
+    title: l.title as string,
+    completed: completedIds.has(l.id),
+    locked: !(l.tier === "free" || courseOpen),
+  }));
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -108,23 +155,19 @@ export default async function LessonWatchPage({ params }: PageProps) {
         )}
 
         {/* 영상 영역 */}
-        <div className="aspect-video w-full rounded-xl overflow-hidden bg-ink/90 mb-8 flex items-center justify-center">
-          {hasVideo ? (
-            // 영상 호스팅 확정 전: 연결된 video_url을 직접 재생.
-            // (Cloudflare Stream/R2 서명 등으로 추후 교체 예정)
-            // eslint-disable-next-line jsx-a11y/media-has-caption
-            <video
-              controls
-              controlsList="nodownload"
-              className="w-full h-full"
-              src={lesson.video_url as string}
-            />
-          ) : (
-            <div className="text-center text-white/70">
-              <div className="text-2xl mb-2">🎬</div>
-              <p className="text-sm">영상 준비중입니다.</p>
-            </div>
-          )}
+        <LessonPlayer
+          lessonId={lesson.id}
+          videoUrl={(lesson.video_url as string | null) ?? null}
+          loggedIn={!!user}
+          initialCompleted={completedIds.has(lesson.id)}
+        />
+
+        <div className="flex justify-end mb-2">
+          <CurriculumSheet
+            courseSlug={course.slug}
+            currentId={lesson.id}
+            items={curriculumItems}
+          />
         </div>
 
         {/* 강의 노트 */}
@@ -137,12 +180,19 @@ export default async function LessonWatchPage({ params }: PageProps) {
           </section>
         )}
 
+        <LessonNav
+          courseSlug={course.slug}
+          prev={prev ? { id: prev.id, title: prev.title as string } : null}
+          next={next ? { id: next.id, title: next.title as string } : null}
+        />
+
         {/* 댓글/대댓글 */}
         <section className="border-t border-hairline pt-8">
           <LessonComments
             lessonId={lesson.id}
             canComment={canComment}
             currentUserId={user?.id ?? null}
+            isApp={isNativeAppRequest()}
           />
         </section>
       </div>

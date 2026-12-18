@@ -12,6 +12,8 @@ const NAV_LINKS = [
   { label: "소개", href: "/" },
   { label: "무료강의", href: "/courses" },
   { label: "프리미엄", href: "/premium" },
+  { label: "내 강의실", href: "/classroom" },
+  { label: "외주 의뢰", href: "/outsourcing" },
   { label: "자료실", href: "/resources" },
   { label: "커뮤니티", href: "/community" },
   { label: "FAQ", href: "/faq" },
@@ -37,7 +39,10 @@ function toNavUser(user: User | null): NavUser | null {
  * 인증 상태는 클라이언트에서 onAuthStateChange로 구독한다.
  * (layout에서 서버 cookies()를 읽으면 ISR 페이지가 동적 렌더링으로 바뀌므로 클라에서 처리)
  */
-export function TopNav() {
+export function TopNav({ isApp = false }: { isApp?: boolean }) {
+  const navLinks = isApp
+    ? NAV_LINKS.filter((l) => l.href !== "/premium")
+    : NAV_LINKS;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
@@ -84,7 +89,7 @@ export function TopNav() {
   }
 
   return (
-    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-50">
+    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-[60]">
       <div className="container-site h-full flex items-center justify-between gap-6">
         {/* 로고 */}
         <Link
@@ -97,8 +102,8 @@ export function TopNav() {
         </Link>
 
         {/* 데스크톱 네비게이션 (한 줄 고정) */}
-        <nav className="hidden md:flex items-center gap-0.5 flex-nowrap">
-          {NAV_LINKS.map((link) =>
+        <nav className="hidden lg:flex items-center gap-0.5 flex-nowrap">
+          {navLinks.map((link) =>
             link.href === "/youtube" ? (
               <Link
                 key={link.href}
@@ -129,7 +134,7 @@ export function TopNav() {
         </nav>
 
         {/* 우측 액션 — 데스크톱 */}
-        <div className="hidden md:flex items-center gap-4 shrink-0">
+        <div className="hidden lg:flex items-center gap-4 shrink-0">
           {user ? (
             <div className="relative" ref={menuRef}>
               {/* 트리거: 아바타 원형 버튼만 (클릭 시 드롭다운) */}
@@ -215,7 +220,7 @@ export function TopNav() {
 
         {/* 햄버거 버튼 — 모바일 */}
         <button
-          className="md:hidden flex flex-col gap-1.5 p-2 rounded-md hover:bg-surface-soft transition-colors"
+          className="lg:hidden flex flex-col justify-center items-center gap-1.5 w-11 h-11 -mr-2 rounded-md hover:bg-surface-soft transition-colors"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"}
           aria-expanded={mobileOpen}
@@ -243,9 +248,9 @@ export function TopNav() {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="md:hidden fixed inset-0 top-16 bg-canvas z-40 overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}

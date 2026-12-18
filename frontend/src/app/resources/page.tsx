@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import type { Resource } from "@/types";
+import { isNativeAppRequest } from "@/lib/server/app-context";
 
 export const revalidate = 300;
 
@@ -57,6 +58,7 @@ export default async function ResourcesPage({ searchParams }: PageProps) {
 
   // 현재 사용자 세션 확인 (lock 오버레이 표시용)
   const { data: { user } } = await supabase.auth.getUser();
+  const isApp = isNativeAppRequest();
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -114,11 +116,21 @@ export default async function ResourcesPage({ searchParams }: PageProps) {
                     <div className="absolute inset-0 rounded-xl bg-canvas/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
                       <div className="text-2xl mb-2">🔒</div>
                       <p className="text-sm font-medium text-ink mb-3">
-                        프리미엄 자료
+                        {isApp ? "수강 회원 전용 자료" : "프리미엄 자료"}
                       </p>
-                      <Button href="/premium" variant="primary" size="md">
-                        프리미엄 보기
-                      </Button>
+                      {isApp ? (
+                        <Button
+                          href="/auth/login?next=/resources"
+                          variant="primary"
+                          size="md"
+                        >
+                          로그인
+                        </Button>
+                      ) : (
+                        <Button href="/premium" variant="primary" size="md">
+                          프리미엄 보기
+                        </Button>
+                      )}
                     </div>
                   )}
 

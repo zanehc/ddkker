@@ -10,6 +10,16 @@
     --color-canvas: #faf9f5;
     --color-primary: #5B4FD9;
     --color-ink: #141413;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --tabbar-h: calc(56px + var(--safe-bottom));
+  }
+
+  /* 클래스 없는 입력의 모바일 기본 16px. :where()로 specificity 0 → 유틸리티(text-lg 등)가 우선 */
+  @media (max-width: 767px) {
+    :where(input, textarea, select):where(:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"])) {
+      font-size: 16px;
+    }
   }
 
   html {
@@ -19,6 +29,7 @@
     color: #141413;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -59,5 +70,14 @@
   .font-display {
     font-family: var(--font-hakgyoan), -apple-system, sans-serif;
     font-weight: 700;
+  }
+}
+
+/* iOS Safari는 16px 미만 입력에 포커스하면 화면을 확대한다.
+   (모바일 기본값은 @layer base 안에 있고, 아래는 작은 크기 유틸리티만 덮어쓴다.
+   text-lg 등 더 큰 입력과 데스크톱은 그대로 둔다.) */
+@media (max-width: 767px) {
+  :is(input, textarea, select):not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"]):is(.text-xs, .text-sm, .text-base) {
+    font-size: 16px !important;
   }
 }

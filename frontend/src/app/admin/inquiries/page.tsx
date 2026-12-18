@@ -99,7 +99,7 @@ export default async function AdminInquiriesPage({
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <h1 className="text-display-md font-serif text-ink">외주 의뢰 관리</h1>
         <span className="text-sm text-muted">
           미처리 <span className="font-semibold text-primary">{newCount}</span>건 · 전체 {inquiries.length}건
@@ -110,7 +110,7 @@ export default async function AdminInquiriesPage({
       <div className="flex flex-wrap gap-2 mb-6">
         <Link
           href="/admin/inquiries"
-          className={`px-3 py-1.5 rounded-pill text-xs font-medium border transition-colors ${
+          className={`min-h-[44px] md:min-h-0 inline-flex items-center px-3 py-1.5 rounded-pill text-xs font-medium border transition-colors ${
             !sourceFilter
               ? "bg-primary text-white border-primary"
               : "bg-canvas text-muted border-hairline hover:border-primary/40"
@@ -122,7 +122,7 @@ export default async function AdminInquiriesPage({
           <Link
             key={s}
             href={`/admin/inquiries?source=${s}`}
-            className={`px-3 py-1.5 rounded-pill text-xs font-medium border transition-colors ${
+            className={`min-h-[44px] md:min-h-0 inline-flex items-center px-3 py-1.5 rounded-pill text-xs font-medium border transition-colors ${
               sourceFilter === s
                 ? "bg-primary text-white border-primary"
                 : "bg-canvas text-muted border-hairline hover:border-primary/40"
@@ -217,7 +217,7 @@ export default async function AdminInquiriesPage({
                 </div>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors h-[38px]"
+                  className="min-h-[44px] md:min-h-0 px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors h-[38px]"
                 >
                   저장
                 </button>

@@ -215,7 +215,7 @@ export default async function AdminCoursesPage() {
             <input name="sort_order" type="number" defaultValue={0} className={inputCls} />
           </div>
           <div className="md:col-span-2 flex justify-end">
-            <button type="submit" className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
+            <button type="submit" className="min-h-[44px] md:min-h-0 px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
               강의 등록
             </button>
           </div>
@@ -240,7 +240,7 @@ export default async function AdminCoursesPage() {
                 </span>
                 <span className="text-sm text-ink tabular-nums w-20 text-right">{won(course.price)}</span>
                 <form action={togglePublished.bind(null, course.id, course.published)}>
-                  <button type="submit" className={`px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
+                  <button type="submit" className={`min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold transition-colors ${
                     course.published
                       ? "bg-success/10 text-success hover:bg-red-100 hover:text-red-600"
                       : "bg-surface-card text-muted hover:bg-success/10 hover:text-success"
@@ -316,7 +316,7 @@ export default async function AdminCoursesPage() {
                   <input name="sort_order" type="number" defaultValue={course.sort_order} className={inputCls} />
                 </div>
                 <div className="md:col-span-2 flex justify-end">
-                  <button type="submit" className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
+                  <button type="submit" className="min-h-[44px] md:min-h-0 px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-active transition-colors">
                     변경 저장
                   </button>
                 </div>

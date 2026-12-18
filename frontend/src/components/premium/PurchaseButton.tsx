@@ -172,15 +172,16 @@ export function PurchaseButton({
 
   return (
     <div className={className}>
-      {/* 결제수단 선택 (2개 이상일 때만 노출) */}
+      {/* 1단계: 결제수단 선택 (2개 이상일 때만 노출) */}
       {methods.length > 1 && (
-        <div className="flex gap-2 mb-3">
+        <div className="flex gap-2 mb-4">
           {methods.map((m) => (
             <button
               key={m.key}
               type="button"
               onClick={() => setMethodKey(m.key)}
-              className={`flex-1 h-10 rounded-md border text-sm font-medium transition-colors ${
+              aria-pressed={methodKey === m.key}
+              className={`flex-1 min-h-[44px] rounded-md border text-sm font-medium transition-colors ${
                 methodKey === m.key
                   ? "border-primary bg-primary/5 text-primary"
                   : "border-hairline bg-canvas text-muted hover:border-primary/40"
@@ -192,21 +193,25 @@ export function PurchaseButton({
         </div>
       )}
 
-      {/* 구매자 휴대폰 번호 (결제창 PG 요구사항) */}
-      <div className="mb-3">
+      {/* 2단계: 구매자 휴대폰 번호 (결제창 PG 요구사항) */}
+      <div className="mb-4">
+        <label htmlFor={`purchase-phone-${courseId}`} className="block mb-1.5 text-sm font-medium text-ink">
+          휴대폰 번호
+        </label>
         <input
+          id={`purchase-phone-${courseId}`}
           type="tel"
           inputMode="numeric"
           autoComplete="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="휴대폰 번호 (예: 01012345678)"
-          aria-label="휴대폰 번호"
-          className="w-full h-10 px-3 rounded-md border border-hairline bg-canvas text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/20"
+          placeholder="예: 01012345678"
+          className="w-full min-h-[48px] px-3 rounded-md border border-hairline bg-canvas text-base text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
-        <p className="mt-1 text-[11px] text-muted">결제 영수증·본인확인에 사용됩니다.</p>
+        <p className="mt-1.5 text-xs text-muted">결제 영수증·본인확인에 사용됩니다.</p>
       </div>
 
+      {/* 3단계: 결제 (전체 폭) */}
       <Button
         onClick={handlePurchase}
         variant={variant}
@@ -217,7 +222,7 @@ export function PurchaseButton({
         {loading ? "결제 진행 중…" : `구매하기 ${won(price)}`}
       </Button>
       {error && (
-        <p className="mt-2 text-xs text-red-600 leading-snug">{error}</p>
+        <p role="alert" className="mt-2 text-sm text-red-600 leading-snug">{error}</p>
       )}
     </div>
   );

@@ -161,19 +161,19 @@ export default async function AdminLessonsPage({ params }: PageProps) {
                   <span className={`text-xs font-medium px-2 py-0.5 rounded-pill ${l.video_url ? "bg-success/10 text-success" : "bg-surface-card text-muted"}`}>
                     {l.video_url ? "활성" : "준비중"}
                   </span>
-                  <button type="submit" className="px-3 py-1.5 bg-ink text-white text-xs font-semibold rounded-md hover:opacity-90">
+                  <button type="submit" className="min-h-[44px] md:min-h-0 px-3 py-1.5 bg-ink text-white text-xs font-semibold rounded-md hover:opacity-90">
                     저장
                   </button>
                 </div>
               </form>
               <div className="flex items-center gap-2 mt-2 justify-end">
                 <form action={toggleLessonPublished.bind(null, l.id, courseId, l.published)}>
-                  <button type="submit" className={`px-3 py-1 rounded-pill text-xs font-semibold ${l.published ? "bg-success/10 text-success" : "bg-surface-card text-muted"}`}>
+                  <button type="submit" className={`min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold ${l.published ? "bg-success/10 text-success" : "bg-surface-card text-muted"}`}>
                     {l.published ? "공개" : "비공개"}
                   </button>
                 </form>
                 <form action={deleteLesson.bind(null, l.id, courseId)}>
-                  <button type="submit" className="px-3 py-1 rounded-pill text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100">
+                  <button type="submit" className="min-h-[44px] md:min-h-0 px-3 py-1 rounded-pill text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100">
                     삭제
                   </button>
                 </form>
