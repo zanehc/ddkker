@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { ShareButton } from "@/components/ui/ShareButton";
 import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 import type { Comment, Post } from "@/types";
 import type { Metadata } from "next";
@@ -105,12 +106,15 @@ export default async function PostDetailPage({ params }: PageProps) {
             <h1 className="text-display-sm font-bold text-ink mb-4 break-words min-w-0">
               {post.title}
             </h1>
+            <div className="flex items-center shrink-0">
+            <ShareButton title={post.title} path={`/community/${post.id}`} />
             <ReportBlockMenu
               targetType="post"
               targetId={post.id}
               authorId={post.user_id}
               currentUserId={user?.id ?? null}
             />
+            </div>
           </div>
           <div className="flex items-center gap-4 text-sm text-muted">
             <span>{post.user_id === null ? "탈퇴한 회원" : (post.profiles?.display_name ?? "익명")}</span>

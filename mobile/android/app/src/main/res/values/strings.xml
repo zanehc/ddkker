@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">딸깍테크닉</string>
+    <string name="title_activity_main">딸깍테크닉</string>
+    <string name="package_name">com.ddkker.app</string>
+    <string name="custom_url_scheme">com.ddkker.app</string>
+</resources>

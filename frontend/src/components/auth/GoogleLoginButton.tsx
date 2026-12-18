@@ -1,10 +1,22 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { isNative } from "@/lib/native/bridge";
+import { startNativeGoogleLogin } from "@/lib/native/login";
+import { showToast } from "@/lib/toast";
 
 export function GoogleLoginButton({ next = "/" }: { next?: string }) {
 
   async function handleGoogleLogin() {
+    if (isNative()) {
+      // 앱: 구글은 웹뷰 로그인을 막는다 — 시스템 브라우저로 열고 앱으로 돌아온다.
+      try {
+        await startNativeGoogleLogin(next);
+      } catch {
+        showToast("로그인을 시작하지 못했습니다. 다시 시도해 주세요.");
+      }
+      return;
+    }
     const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",

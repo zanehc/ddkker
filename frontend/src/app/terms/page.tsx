@@ -13,7 +13,7 @@ export default function TermsPage() {
     <main className="bg-canvas min-h-screen">
       <div className="max-w-[800px] mx-auto px-6 py-16">
         <h1 className="font-serif font-normal text-display-md text-ink mb-2">이용약관</h1>
-        <p className="text-sm text-muted mb-10">시행일: 2026년 6월 5일</p>
+        <p className="text-sm text-muted mb-10">시행일: 2026년 6월 5일 · 개정: 2026년 12월 18일(커뮤니티 신고 처리 조항 추가)</p>
 
         <div className="prose prose-sm max-w-none text-body leading-relaxed space-y-8">
 
@@ -115,6 +115,11 @@ export default function TermsPage() {
               회사는 이용자가 제7조를 위반하거나 서비스 운영에 현저한 지장을 초래한 경우,
               경고·일시 정지·영구 이용 정지 등의 조치를 취할 수 있습니다.
               이용 제한 시 사전 통지를 원칙으로 하나 긴급한 경우 사후 통지할 수 있습니다.
+            </p>
+            <p className="mt-2">
+              커뮤니티 게시글과 댓글에는 신고와 차단 기능이 제공됩니다. 회사는 신고된 내용을 접수 후
+              24시간 이내에 검토하여 제7조에 어긋나는 게시물을 숨기거나 삭제하고, 반복하여 위반한
+              이용자의 서비스 이용을 제한합니다.
             </p>
           </section>
 

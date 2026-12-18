@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { safeNext } from "@/lib/auth/redirect";
+import { kakaoConfigured } from "@/lib/auth/kakao";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { EmailPasswordLoginForm } from "@/components/auth/EmailPasswordLoginForm";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
+import { KakaoLoginButton } from "@/components/auth/KakaoLoginButton";
+import { AppleLoginButton } from "@/components/auth/AppleLoginButton";
 import { BusinessInfo } from "@/components/legal/BusinessInfo";
 
 export const metadata = { title: "로그인 — 딸깍테크닉" };
@@ -11,11 +14,10 @@ export const metadata = { title: "로그인 — 딸깍테크닉" };
 export default function LoginPage({
   searchParams,
 }: {
-  searchParams: { next?: string };
+  searchParams: { next?: string; error?: string };
 }) {
   const next = safeNext(searchParams.next);
   const inApp = isInAppBrowser(headers().get("user-agent"));
-  const kakaoHref = `/api/auth/kakao?next=${encodeURIComponent(next)}`;
 
   return (
     <main className="min-h-[calc(100vh-64px)] flex items-center justify-center px-4 py-12 bg-canvas">
@@ -42,10 +44,16 @@ export default function LoginPage({
             <p className="mt-1 text-xs text-muted">
               카카오톡·네이버·인스타그램 등 앱 안의 브라우저에서는 구글 로그인이
               차단됩니다. 우측 상단 메뉴의 &quot;다른 브라우저로 열기&quot;(또는
-              &quot;Safari/Chrome에서 열기&quot;)를 선택하거나, 카카오·이메일로
-              로그인해 주세요.
+              &quot;Safari/Chrome에서 열기&quot;)를 선택하거나,{" "}
+              {kakaoConfigured() ? "카카오·이메일" : "이메일"}로 로그인해 주세요.
             </p>
           </div>
+        )}
+
+        {searchParams.error && (
+          <p role="alert" className="mb-4 rounded-md border border-hairline bg-surface-soft px-4 py-3 text-sm text-ink">
+            로그인하지 못했습니다. 다시 시도해 주세요.
+          </p>
         )}
 
         <div className="flex flex-col gap-3">
@@ -57,22 +65,14 @@ export default function LoginPage({
             <div className="flex-1 h-px bg-hairline" />
           </div>
 
+          {/* Apple — iOS 앱에서만 보인다 */}
+          <AppleLoginButton next={next} />
+
           {/* Google */}
           <GoogleLoginButton next={next} />
 
-          {/* Kakao */}
-          <a
-            href={kakaoHref}
-            className="flex items-center justify-center gap-3 w-full h-12 rounded-md bg-[#FEE500] text-[#191919] font-semibold text-sm hover:bg-[#F0D800] transition-colors"
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M10 2C5.582 2 2 4.91 2 8.5c0 2.28 1.47 4.28 3.7 5.46L4.9 17.1a.4.4 0 0 0 .58.44L9.2 15.1c.26.02.53.04.8.04 4.418 0 8-2.91 8-6.5S14.418 2 10 2Z"
-                fill="#191919"
-              />
-            </svg>
-            카카오로 로그인
-          </a>
+          {/* Kakao — 키가 설정된 환경에서만 */}
+          {kakaoConfigured() && <KakaoLoginButton next={next} />}
         </div>
 
         <p className="text-center text-xs text-muted mt-6">

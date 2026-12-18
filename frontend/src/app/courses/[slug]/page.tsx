@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { adminClient } from "@/lib/server/admin-client";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { ShareButton } from "@/components/ui/ShareButton";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -142,9 +143,12 @@ export default async function CourseDetailPage({ params }: PageProps) {
             </div>
 
             {/* 제목 */}
-            <h1 className="text-display-md font-bold text-ink mb-4 break-words">
-              {course.title}
-            </h1>
+            <div className="flex items-start justify-between gap-2">
+              <h1 className="text-display-md font-bold text-ink mb-4 break-words min-w-0">
+                {course.title}
+              </h1>
+              <ShareButton title={course.title} path={`/courses/${course.slug}`} />
+            </div>
 
             {course.description && (
               <p className="text-body text-lg leading-relaxed mb-8">

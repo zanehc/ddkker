@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { useCloseOverlay } from "@/lib/native/use-close-overlay";
 import { createClient } from "@/lib/supabase/client";
 
 export function DeleteAccountSection() {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
+  useCloseOverlay(open, () => setOpen(false));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

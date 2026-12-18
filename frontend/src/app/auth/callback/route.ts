@@ -1,4 +1,4 @@
-import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { createRouteClient } from "@/lib/server/route-session";
 import { adminClient } from "@/lib/server/admin-client";
 import { safeNext } from "@/lib/auth/redirect";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,35 +8,14 @@ const ALLOWED_PROVIDERS = ["google", "kakao", "email", "apple"] as const;
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type");
   const next = safeNext(searchParams.get("next"));
 
-  if (code || (tokenHash && type === "magiclink")) {
+  // 카카오는 자체 콜백에서 세션을 만든다 — 여기서는 PKCE code 만 받는다(주소의 토큰으로 로그인시키지 않는다).
+  if (code) {
     const response = NextResponse.redirect(`${origin}${next}`);
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
-            cookiesToSet.forEach(({ name, value }) =>
-              request.cookies.set(name, value)
-            );
-            cookiesToSet.forEach(({ name, value, options }) =>
-              response.cookies.set(name, value, options)
-            );
-          },
-        },
-      }
-    );
+    const supabase = createRouteClient(request, response);
 
-    const { data, error } = tokenHash
-      ? await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash })
-      : await supabase.auth.exchangeCodeForSession(code!);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error && data.user) {
       const user = data.user;

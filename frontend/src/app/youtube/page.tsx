@@ -3,36 +3,19 @@ export const metadata = {
   description: "딸깍테크닉 YouTube 채널에서 무료 강의 영상을 확인하세요.",
 };
 
-// 수동 등록 YouTube 영상 목록 (향후 YouTube Data API로 자동화)
-const YOUTUBE_VIDEOS = [
-  {
-    id: "1",
-    title: "Claude Code로 5분 만에 Next.js 앱 만들기",
-    videoId: "dQw4w9WgXcQ", // 실제 영상 ID로 교체
-    description: "바이브코딩 입문 — Claude Code와 대화만으로 프로젝트를 시작하는 방법",
-    publishedAt: "2026-04-01",
-    duration: "12:34",
-    tags: ["바이브코딩", "Claude Code", "입문"],
-  },
-  {
-    id: "2",
-    title: "Supabase Auth + Google 로그인 완전 정복",
-    videoId: "dQw4w9WgXcQ", // 실제 영상 ID로 교체
-    description: "trigger로 프로필 자동 생성, middleware로 세션 갱신까지 한 번에",
-    publishedAt: "2026-04-15",
-    duration: "18:22",
-    tags: ["Supabase", "Google Auth", "중급"],
-  },
-  {
-    id: "3",
-    title: "Cloudflare R2로 파일 관리하기",
-    videoId: "dQw4w9WgXcQ", // 실제 영상 ID로 교체
-    description: "egress 무료 R2 + presigned URL로 안전한 파일 다운로드 서비스 구축",
-    publishedAt: "2026-04-28",
-    duration: "15:47",
-    tags: ["Cloudflare R2", "presigned URL", "중급"],
-  },
-] as const;
+// 수동 등록 YouTube 영상 목록 (향후 YouTube Data API로 자동화).
+// 실제 채널 영상의 ID 를 넣으면 아래 그리드에 나타난다. 비어 있으면 채널 안내만 보인다.
+// 예: { id: "1", title: "…", videoId: "실제 영상 ID", description: "…", publishedAt: "2026-04-01", duration: "12:34", tags: ["바이브코딩"] }
+type YouTubeVideo = {
+  id: string;
+  title: string;
+  videoId: string;
+  description: string;
+  publishedAt: string;
+  duration: string;
+  tags: string[];
+};
+const YOUTUBE_VIDEOS: YouTubeVideo[] = [];
 
 export default function YouTubePage() {
   return (
@@ -75,7 +58,8 @@ export default function YouTubePage() {
           </div>
         </div>
 
-        {/* 영상 그리드 */}
+        {/* 영상 그리드 — 등록된 영상이 있을 때만 */}
+        {YOUTUBE_VIDEOS.length > 0 && (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {YOUTUBE_VIDEOS.map((video) => (
             <a
@@ -136,6 +120,7 @@ export default function YouTubePage() {
             </a>
           ))}
         </div>
+        )}
 
         {/* 더 보기 */}
         <div className="mt-10 text-center">

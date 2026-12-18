@@ -54,5 +54,9 @@ export async function GET(
 
   // Presigned URL 발급 (60초 유효)
   const url = await getPresignedDownloadUrl(resource.file_key, 60);
+  // 앱: 로그인된 웹뷰가 주소만 받아 시스템 브라우저에 넘긴다(lib/native/download.ts)
+  if (req.nextUrl.searchParams.get("json") === "1") {
+    return NextResponse.json({ url }, { headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.redirect(url);
 }

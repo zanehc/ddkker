@@ -1,14 +1,19 @@
 import { exchangeKakaoCode } from "@/lib/auth/kakao";
+import { appReturnHtml, isAppState, kakaoFailureTarget } from "@/lib/auth/app-return";
 import { createClient } from "@/lib/supabase/server";
 import { decideKakaoLink, findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
 import { safeNext } from "@/lib/auth/redirect";
 import { adminClient } from "@/lib/server/admin-client";
+import { appTicketSecret, isChallenge, signAppTicket } from "@/lib/auth/app-ticket";
+import { signInOnResponse } from "@/lib/server/route-session";
+import { AUTH_CALLBACK } from "@/lib/native/oauth";
 import { NextRequest, NextResponse } from "next/server";
 
 function clearOAuthCookies(response: NextResponse) {
   response.cookies.delete("kakao_oauth_state");
   response.cookies.delete("kakao_oauth_next");
   response.cookies.delete("kakao_oauth_mode");
+  response.cookies.delete("kakao_oauth_app");
   return response;
 }
 
@@ -65,6 +70,13 @@ async function handleLink(origin: string, code: string): Promise<NextResponse> {
   }
 }
 
+function appReturnPage(deepLink: string, opts: { failed?: boolean } = {}): NextResponse {
+  return new NextResponse(appReturnHtml(deepLink, opts), {
+    status: 200,
+    headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 /**
  * Kakao OAuth 콜백 (2차 구현)
  * service role로 사용자 생성/조회 후 Supabase 세션 생성
@@ -79,13 +91,20 @@ export async function GET(request: NextRequest) {
   const next = safeNext(request.cookies.get("kakao_oauth_next")?.value);
 
   const isLink = request.cookies.get("kakao_oauth_mode")?.value === "link";
+  const appChallenge = request.cookies.get("kakao_oauth_app")?.value;
+
+  // 앱에서 연 로그인인가. 쿠키가 사라진 경우에도 state 의 표시로 알 수 있다.
+  const inApp = !isLink && (isChallenge(appChallenge) || isAppState(state));
+  const fail = (reason: string) => {
+    const target = kakaoFailureTarget({ origin, isLink, inApp, reason });
+    return clearOAuthCookies(
+      target.kind === "app" ? appReturnPage(target.deepLink, { failed: true }) : NextResponse.redirect(target.url)
+    );
+  };
 
   if (!code || !state || state !== savedState) {
-    return clearOAuthCookies(
-      NextResponse.redirect(
-        isLink ? `${origin}/mypage?link_error=kakao_failed` : `${origin}/?error=kakao_state_mismatch`
-      )
-    );
+    // 동의 화면에서 취소하면 code 없이 error 만 온다.
+    return fail(searchParams.get("error") ? "kakao_cancelled" : "kakao_state_mismatch");
   }
 
   if (isLink) return handleLink(origin, code);
@@ -158,26 +177,21 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 매직 링크 토큰 발급 (service role)
-    const { data: sessionData, error: sessionError } =
-      await adminClient.auth.admin.generateLink({
-        type: "magiclink",
-        email: loginEmail,
-      });
-
-    const tokenHash = sessionData?.properties?.hashed_token;
-    if (sessionError || !tokenHash) {
-      throw new Error("세션 생성 실패");
+    // 앱에서 연 로그인: 세션은 앱 웹뷰에서 만들어야 한다. 서명한 티켓을 들려 앱으로 돌려보낸다.
+    if (isChallenge(appChallenge)) {
+      const ticket = signAppTicket({ uid: userId, challenge: appChallenge }, appTicketSecret());
+      const qs = new URLSearchParams({ ticket, next });
+      return clearOAuthCookies(appReturnPage(`${AUTH_CALLBACK}?${qs.toString()}`));
     }
 
-    // 쿠키 정리 후 리다이렉트
-    const response = NextResponse.redirect(
-      `${origin}/auth/callback?token_hash=${encodeURIComponent(tokenHash)}&type=magiclink&next=${encodeURIComponent(next)}`
-    );
-
+    // 웹: 이 응답에 바로 세션을 심는다(토큰을 주소에 싣지 않는다).
+    const response = NextResponse.redirect(`${origin}${next}`);
+    if (!(await signInOnResponse(request, response, loginEmail))) {
+      throw new Error("세션 생성 실패");
+    }
     return clearOAuthCookies(response);
   } catch (error) {
     console.error("카카오 콜백 오류:", error);
-    return clearOAuthCookies(NextResponse.redirect(`${origin}/?error=kakao_auth_failed`));
+    return fail("kakao_auth_failed");
   }
 }

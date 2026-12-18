@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <main className="bg-canvas min-h-screen">
       <div className="max-w-[800px] mx-auto px-6 py-16">
         <h1 className="font-serif font-normal text-display-md text-ink mb-2">개인정보처리방침</h1>
-        <p className="text-sm text-muted mb-10">시행일: 2026년 6월 5일</p>
+        <p className="text-sm text-muted mb-10">시행일: 2026년 6월 5일 · 개정: 2026년 12월 18일(모바일 앱 관련 항목 추가)</p>
 
         <div className="prose prose-sm max-w-none text-body leading-relaxed space-y-8">
 
@@ -40,6 +40,11 @@ export default function PrivacyPage() {
                   <td className="border border-hairline px-3 py-2">OAuth 2.0 자동 수집</td>
                 </tr>
                 <tr>
+                  <td className="border border-hairline px-3 py-2">이메일 가입·Apple 로그인(iOS 앱)</td>
+                  <td className="border border-hairline px-3 py-2">이메일 주소(Apple의 경우 비공개 릴레이 주소일 수 있음), 이름(제공한 경우), 암호화된 비밀번호(이메일 가입)</td>
+                  <td className="border border-hairline px-3 py-2">가입·로그인 시 수집</td>
+                </tr>
+                <tr>
                   <td className="border border-hairline px-3 py-2">서비스 이용</td>
                   <td className="border border-hairline px-3 py-2">IP 주소(해시 처리), 접속 일시, 서비스 이용 기록</td>
                   <td className="border border-hairline px-3 py-2">자동 수집</td>
@@ -48,6 +53,21 @@ export default function PrivacyPage() {
                   <td className="border border-hairline px-3 py-2">유료 강의 결제</td>
                   <td className="border border-hairline px-3 py-2">결제 식별번호, 결제 금액, 결제 일시, 결제 상태</td>
                   <td className="border border-hairline px-3 py-2">결제 시 수집 (카드정보 등 결제수단 정보는 결제대행사가 처리하며 회사는 보관하지 않음)</td>
+                </tr>
+                <tr>
+                  <td className="border border-hairline px-3 py-2">커뮤니티·댓글 이용</td>
+                  <td className="border border-hairline px-3 py-2">작성한 글·댓글, 신고·차단 내역</td>
+                  <td className="border border-hairline px-3 py-2">이용자가 직접 입력</td>
+                </tr>
+                <tr>
+                  <td className="border border-hairline px-3 py-2">외주 의뢰 접수</td>
+                  <td className="border border-hairline px-3 py-2">이름, 이메일 주소, 전화번호(선택), 의뢰 내용</td>
+                  <td className="border border-hairline px-3 py-2">이용자가 직접 입력</td>
+                </tr>
+                <tr>
+                  <td className="border border-hairline px-3 py-2">모바일 앱 알림</td>
+                  <td className="border border-hairline px-3 py-2">기기 알림 토큰, 기기 종류(iOS/Android), 앱 버전</td>
+                  <td className="border border-hairline px-3 py-2">알림 허용 시 자동 수집 (로그아웃·탈퇴 시 삭제)</td>
                 </tr>
               </tbody>
             </table>
@@ -62,6 +82,8 @@ export default function PrivacyPage() {
               <li>커뮤니티 서비스 운영</li>
               <li>서비스 부정 이용 방지 및 보안</li>
               <li>고지사항 전달 및 민원 처리</li>
+              <li>외주 의뢰 상담 및 진행 안내</li>
+              <li>모바일 앱 알림 발송(내 글의 댓글, 의뢰 진행 상태, 공지)</li>
             </ul>
           </section>
 
@@ -113,6 +135,11 @@ export default function PrivacyPage() {
                   <td className="border border-hairline px-3 py-2">㈜포트원 (PortOne)</td>
                   <td className="border border-hairline px-3 py-2">전자결제 대행 및 결제 검증</td>
                   <td className="border border-hairline px-3 py-2">관련 법령상 보존기간</td>
+                </tr>
+                <tr>
+                  <td className="border border-hairline px-3 py-2">Google LLC (Firebase Cloud Messaging)</td>
+                  <td className="border border-hairline px-3 py-2">모바일 앱 알림 발송</td>
+                  <td className="border border-hairline px-3 py-2">로그아웃·회원 탈퇴 시</td>
                 </tr>
               </tbody>
             </table>

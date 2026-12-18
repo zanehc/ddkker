@@ -29,6 +29,14 @@ export interface KakaoTokenResponse {
 }
 
 /**
+ * 카카오 로그인을 쓸 수 있는 환경인가(REST API 키·시크릿이 모두 설정됨).
+ * 설정이 없으면 버튼을 보이지 않는다 — 눌러도 동작하지 않는 로그인 버튼은 사용자도, 앱 심사도 막는다.
+ */
+export function kakaoConfigured(env: Record<string, string | undefined> = process.env): boolean {
+  return !!env.KAKAO_CLIENT_ID?.trim() && !!env.KAKAO_CLIENT_SECRET?.trim();
+}
+
+/**
  * Kakao 로그인 URL 생성 (state 포함)
  */
 export function getKakaoLoginUrl(state: string): string {

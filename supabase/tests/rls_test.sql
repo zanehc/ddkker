@@ -64,3 +64,18 @@ RESET role;
 SET ROLE anon;
 SELECT * FROM comments WHERE id = <hidden comment id>;
 -- 기대: 0 rows
+
+-- [12-1] apple_tokens / device_tokens 는 서버(service_role) 전용 — 일반 사용자는 읽지도 쓰지도 못해야 함
+SET ROLE authenticated;
+SET request.jwt.claims TO '{"sub": "user-a-uuid", "role": "authenticated"}';
+SELECT * FROM apple_tokens;
+-- 기대: permission denied for table apple_tokens
+SELECT * FROM device_tokens;
+-- 기대: permission denied for table device_tokens
+INSERT INTO device_tokens (user_id, token, platform) VALUES ('user-a-uuid', 'x', 'ios');
+-- 기대: permission denied for table device_tokens
+RESET role;
+SET ROLE anon;
+SELECT * FROM device_tokens;
+-- 기대: permission denied for table device_tokens
+RESET role;

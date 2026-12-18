@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useCloseOverlay } from "@/lib/native/use-close-overlay";
+import { unregisterPush } from "@/lib/native/push";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
@@ -44,6 +46,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
     ? NAV_LINKS.filter((l) => l.href !== "/premium")
     : NAV_LINKS;
   const [mobileOpen, setMobileOpen] = useState(false);
+  useCloseOverlay(mobileOpen, () => setMobileOpen(false));
   const [menuOpen, setMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -81,6 +84,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
   async function handleSignOut() {
     const supabase = createClient();
+    await unregisterPush(); // 앱: 이 기기로 더 이상 알림이 가지 않게(로그인 상태일 때 불러야 한다)
     await supabase.auth.signOut();
     setUser(null);
     setMenuOpen(false);
@@ -89,7 +93,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
   }
 
   return (
-    <header className="h-16 bg-canvas border-b border-hairline sticky top-0 z-[60]">
+    <header className="h-[calc(4rem+var(--safe-top))] pt-[var(--safe-top)] bg-canvas border-b border-hairline sticky top-0 z-[60]">
       <div className="container-site h-full flex items-center justify-between gap-6">
         {/* 로고 */}
         <Link
@@ -248,7 +252,7 @@ export function TopNav({ isApp = false }: { isApp?: boolean }) {
 
       {/* 모바일 전체화면 메뉴 */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 bg-canvas z-[60] overflow-y-auto">
+        <div className="lg:hidden fixed inset-0 top-[calc(4rem+var(--safe-top))] bg-canvas z-[60] overflow-y-auto" data-sheet-open>
           <nav className="flex flex-col px-6 pt-6 pb-10 gap-1">
             {navLinks.map((link) => (
               <Link

@@ -80,7 +80,7 @@ export function Footer({ isApp = false }: { isApp?: boolean }) {
               </h3>
               <ul className="flex flex-col gap-2">
                 {section.links.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
                       className="text-sm text-on-dark-soft hover:text-on-dark transition-colors"
