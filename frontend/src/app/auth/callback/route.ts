@@ -42,8 +42,10 @@ export async function GET(request: NextRequest) {
       const user = data.user;
 
       // 프로필 폴백 (trigger 실패 대비)
+      // admin.createUser로 만든 카카오 사용자는 app_metadata.provider가 'email'이므로 user_metadata를 우선
+      const metaProvider = user.user_metadata?.provider;
       const rawProvider =
-        user.app_metadata?.provider ?? user.user_metadata?.provider;
+        metaProvider === "kakao" ? "kakao" : user.app_metadata?.provider ?? metaProvider;
       const provider = (ALLOWED_PROVIDERS as readonly string[]).includes(rawProvider)
         ? rawProvider
         : null;

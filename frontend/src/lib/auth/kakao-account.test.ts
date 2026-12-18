@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { findKakaoUserId, type KakaoLookupDb } from "./kakao-account";
+import { findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "./kakao-account";
 
 function fakeDb(opts: { profileId?: string | null; rpcId?: string | null }) {
   const eq = vi.fn(() => ({
@@ -35,5 +35,19 @@ describe("findKakaoUserId", () => {
     const f = fakeDb({});
     expect(await findKakaoUserId(f.db, "123", null)).toBeNull();
     expect(f.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("trustedKakaoEmail", () => {
+  it("returns email only when verified", () => {
+    expect(trustedKakaoEmail({ email: "a@b.com", is_email_verified: true, is_email_valid: true })).toBe("a@b.com");
+    expect(trustedKakaoEmail({ email: "a@b.com", is_email_verified: true })).toBe("a@b.com");
+  });
+  it("rejects unverified, invalid or missing", () => {
+    expect(trustedKakaoEmail({ email: "a@b.com", is_email_verified: false })).toBeNull();
+    expect(trustedKakaoEmail({ email: "a@b.com" })).toBeNull();
+    expect(trustedKakaoEmail({ email: "a@b.com", is_email_verified: true, is_email_valid: false })).toBeNull();
+    expect(trustedKakaoEmail({ is_email_verified: true })).toBeNull();
+    expect(trustedKakaoEmail(undefined)).toBeNull();
   });
 });

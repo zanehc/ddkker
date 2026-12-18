@@ -1,5 +1,5 @@
 import { exchangeKakaoCode } from "@/lib/auth/kakao";
-import { findKakaoUserId, type KakaoLookupDb } from "@/lib/auth/kakao-account";
+import { findKakaoUserId, trustedKakaoEmail, type KakaoLookupDb } from "@/lib/auth/kakao-account";
 import { safeNext } from "@/lib/auth/redirect";
 import { adminClient } from "@/lib/server/admin-client";
 import { NextRequest, NextResponse } from "next/server";
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const { user: kakaoUser } = await exchangeKakaoCode(code);
 
     const kakaoId = kakaoUser.id.toString();
-    const kakaoEmail = kakaoUser.kakao_account?.email;
+    const kakaoEmail = trustedKakaoEmail(kakaoUser.kakao_account);
     const displayName = kakaoUser.kakao_account?.profile?.nickname ?? "카카오 사용자";
     const avatarUrl = kakaoUser.kakao_account?.profile?.profile_image_url ?? null;
 
@@ -45,7 +45,10 @@ export async function GET(request: NextRequest) {
     if (existingId) {
       userId = existingId;
       const { data: existing } = await adminClient.auth.admin.getUserById(userId);
-      if (existing?.user?.email) loginEmail = existing.user.email;
+      if (!existing?.user?.email) {
+        throw new Error("기존 카카오 사용자의 이메일 조회 실패");
+      }
+      loginEmail = existing.user.email;
 
       // kakao_id가 비어 있으면 채움 (표시 이름·아바타는 덮어쓰지 않음)
       await adminClient

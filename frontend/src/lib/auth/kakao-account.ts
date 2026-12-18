@@ -39,3 +39,16 @@ export async function findKakaoUserId(
   const { data: userId } = await db.rpc("find_user_id_by_email", { p_email: email });
   return userId ?? null;
 }
+
+/** 카카오 이메일은 검증된 경우에만 계정 연결/로그인에 사용 (미검증 이메일로 기존 계정 탈취 방지) */
+export function trustedKakaoEmail(
+  account:
+    | { email?: string; is_email_valid?: boolean; is_email_verified?: boolean }
+    | null
+    | undefined
+): string | null {
+  if (!account?.email) return null;
+  if (account.is_email_verified !== true) return null;
+  if (account.is_email_valid === false) return null;
+  return account.email;
+}

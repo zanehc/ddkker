@@ -11,6 +11,8 @@ export interface KakaoUserInfo {
   id: number;
   kakao_account?: {
     email?: string;
+    is_email_valid?: boolean;
+    is_email_verified?: boolean;
     profile?: {
       nickname?: string;
       profile_image_url?: string;
