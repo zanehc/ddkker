@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { safeNext } from "@/lib/auth/redirect";
 
 export function EmailPasswordLoginForm({ next = "/" }: { next?: string }) {
   const router = useRouter();
@@ -29,8 +30,7 @@ export function EmailPasswordLoginForm({ next = "/" }: { next?: string }) {
       return;
     }
 
-    const safeNext = next.startsWith("/") ? next : "/";
-    router.replace(safeNext);
+    router.replace(safeNext(next));
     router.refresh();
   }
 

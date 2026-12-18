@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
+import { safeNext } from "@/lib/auth/redirect";
 import { isInAppBrowser } from "@/lib/in-app-browser";
 import { EmailPasswordLoginForm } from "@/components/auth/EmailPasswordLoginForm";
 import { GoogleLoginButton } from "@/components/auth/GoogleLoginButton";
@@ -12,7 +13,7 @@ export default function LoginPage({
 }: {
   searchParams: { next?: string };
 }) {
-  const next = searchParams.next ?? "/";
+  const next = safeNext(searchParams.next);
   const inApp = isInAppBrowser(headers().get("user-agent"));
   const kakaoHref = `/api/auth/kakao?next=${encodeURIComponent(next)}`;
 
