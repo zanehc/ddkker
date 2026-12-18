@@ -53,3 +53,45 @@ npm run open:android        # Android Studio 열기
 ## 올릴 때마다
 
 `app.config.json` 의 `build` 를 1 올리고(버전을 바꾸면 `package.json` 의 `version` 도) `npm run sync`.
+
+## 스토어에 올릴 빌드
+
+두 빌드 모두 `npm run sync` 뒤에 만든다. 결과물(`*.aab`, `*.ipa`, `build/`)은 git 에 넣지 않는다.
+
+**Android (AAB)**
+
+```bash
+cd mobile/android
+JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ./gradlew bundleRelease
+# → app/build/outputs/bundle/release/app-release.aab
+```
+
+- 서명 정보는 `android/keystore.properties`(git 제외)에서 읽는다: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
+- 업로드 키는 `~/keys/ddkker-upload.jks`. **이 파일과 `keystore.properties` 를 따로 백업해 둔다.**
+  잃어버리면 Play Console 에서 업로드 키 재설정을 요청해야 한다(며칠 걸린다).
+- `android/app/google-services.json`(git 제외)이 있어야 푸시가 동작한다. Firebase 콘솔에서 받는다.
+
+**iOS (IPA)**
+
+```bash
+cd mobile
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive -allowProvisioningUpdates
+xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export \
+  -exportOptionsPlist store/ExportOptions.plist -allowProvisioningUpdates
+# → build/export/App.ipa
+```
+
+- Xcode 에 팀(H5WZ94S364) 계정이 로그인돼 있어야 한다. 서명은 자동(클라우드 관리 인증서).
+- App Store Connect 에 앱 레코드가 생긴 뒤에는 `store/ExportOptions.plist` 의 `destination` 을 `upload` 로 바꾸면
+  내보내면서 바로 올라간다. Xcode Organizer 나 Transporter 로 `App.ipa` 를 올려도 된다.
+- `ios/App/App/GoogleService-Info.plist`(git 제외)가 있어야 푸시가 동작한다.
+
+**스크린샷·그래픽**
+
+```bash
+cd mobile && node scripts/capture-store-screens.mjs
+# → store/screenshots/{ios-6.9,ios-6.3,android}/, store/graphics/
+```
+
+운영 사이트를 앱 환경으로 열어 심사용 데모 계정으로 찍는다. 화면이 바뀌면 다시 돌린다.

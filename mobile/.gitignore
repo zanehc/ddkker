@@ -20,3 +20,8 @@ ios/App/App/GoogleService-Info.plist
 android/app/google-services.json
 # 스토어 제출용 비밀값
 store/secrets/
+
+# 릴리스 빌드 산출물
+build/
+# 스크린샷 합성 전 원본
+store/screenshots/.raw/
