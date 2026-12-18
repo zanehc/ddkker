@@ -54,3 +54,13 @@ SELECT * FROM lesson_progress WHERE user_id = 'user-a-uuid';
 SET request.jwt.claims TO '{"sub": "user-a-uuid", "role": "authenticated"}';
 SELECT find_user_id_by_email('someone@example.com');
 -- 기대: permission denied for function find_user_id_by_email
+
+-- [11-7] 숨김 처리된 댓글은 anon/일반 사용자가 조회할 수 없어야 함
+-- (service role 로 comments.is_hidden=true 로 만든 뒤)
+SET request.jwt.claims TO '{"sub": "user-b-uuid", "role": "authenticated"}';
+SELECT * FROM comments WHERE id = <hidden comment id>;
+-- 기대: 0 rows (작성자 본인·관리자는 조회 가능)
+RESET role;
+SET ROLE anon;
+SELECT * FROM comments WHERE id = <hidden comment id>;
+-- 기대: 0 rows

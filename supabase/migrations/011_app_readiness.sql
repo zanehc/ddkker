@@ -112,6 +112,11 @@ ALTER TABLE lesson_comments ALTER COLUMN user_id DROP NOT NULL;
 -- 신고 처리(숨김)용: comments에는 is_hidden이 없으므로 추가 (posts/lesson_comments는 이미 있음)
 ALTER TABLE comments ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN NOT NULL DEFAULT false;
 
+-- 숨김 댓글은 일반 조회 불가 (lesson_comments 008 패턴과 동일)
+DROP POLICY IF EXISTS "comments_select" ON comments;
+CREATE POLICY "comments_select" ON comments
+  FOR SELECT USING (is_hidden = false OR is_admin() OR auth.uid() = user_id);
+
 -- 4) reports ----------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS reports (
   id          BIGSERIAL PRIMARY KEY,

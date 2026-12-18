@@ -15,6 +15,7 @@ export async function GET(req: NextRequest) {
     .from("comments")
     .select("id, post_id, user_id, content, created_at, profiles(display_name)")
     .eq("post_id", postId)
+    .eq("is_hidden", false)
     .order("created_at", { ascending: true });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
