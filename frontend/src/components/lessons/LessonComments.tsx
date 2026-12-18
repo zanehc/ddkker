@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 
 type Row = {
   id: number;
@@ -54,9 +56,10 @@ export function LessonComments({
       .select(SELECT)
       .eq("lesson_id", lessonId)
       .order("created_at", { ascending: true });
-    setRows((data ?? []) as unknown as Row[]);
+    const blocked = await getBlockedIds(supabase, currentUserId);
+    setRows(filterBlocked((data ?? []) as unknown as Row[], blocked));
     setLoading(false);
-  }, [lessonId]);
+  }, [lessonId, currentUserId]);
 
   useEffect(() => {
     load();
@@ -129,6 +132,14 @@ export function LessonComments({
               {c.user_id === null ? "탈퇴한 회원" : (c.profiles?.display_name || "사용자")}
             </span>
             <span className="text-xs text-muted">{timeAgo(c.created_at)}</span>
+            <span className="ml-auto">
+              <ReportBlockMenu
+                targetType="lesson_comment"
+                targetId={c.id}
+                authorId={c.user_id}
+                currentUserId={currentUserId}
+              />
+            </span>
           </div>
           <p className="text-sm text-body mt-0.5 whitespace-pre-wrap break-words">
             {c.content}

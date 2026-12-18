@@ -109,6 +109,9 @@ ALTER TABLE posts           ALTER COLUMN user_id DROP NOT NULL;
 ALTER TABLE comments        ALTER COLUMN user_id DROP NOT NULL;
 ALTER TABLE lesson_comments ALTER COLUMN user_id DROP NOT NULL;
 
+-- 신고 처리(숨김)용: comments에는 is_hidden이 없으므로 추가 (posts/lesson_comments는 이미 있음)
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN NOT NULL DEFAULT false;
+
 -- 4) reports ----------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS reports (
   id          BIGSERIAL PRIMARY KEY,

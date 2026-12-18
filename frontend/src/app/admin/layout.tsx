@@ -8,6 +8,7 @@ const ADMIN_NAV = [
   { label: "FAQ 관리", href: "/admin/faqs" },
   { label: "회원·수강권", href: "/admin/members" },
   { label: "외주 의뢰", href: "/admin/inquiries" },
+  { label: "신고", href: "/admin/reports" },
 ] as const;
 
 export default async function AdminLayout({

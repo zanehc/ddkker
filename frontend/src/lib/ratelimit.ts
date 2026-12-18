@@ -33,6 +33,13 @@ export const inquiryRatelimit = redis
   : null;
 
 /**
+ * 신고·차단 rate limit — 10분에 20건
+ */
+export const reportRatelimit = redis
+  ? new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(20, "10 m"), prefix: "rl:report" })
+  : null;
+
+/**
  * Rate limit을 확인하고, 초과 시 429 응답을 반환합니다.
  * limiter가 null(Redis 미설정)이거나 오류 시에는 통과시킵니다(fail-open).
  * @returns null — 통과, NextResponse — 거부

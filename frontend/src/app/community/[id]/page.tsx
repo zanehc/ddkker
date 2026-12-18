@@ -4,6 +4,8 @@ import { CommentForm } from "@/components/community/CommentForm";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 import type { Comment, Post } from "@/types";
 import type { Metadata } from "next";
 
@@ -59,17 +61,23 @@ export default async function PostDetailPage({ params }: PageProps) {
 
   const post = postData as unknown as PostWithProfile;
 
+  // 현재 사용자 확인 + 차단 목록
+  const { data: { user } } = await supabase.auth.getUser();
+  const blockedIds = await getBlockedIds(supabase, user?.id);
+  if (post.user_id && blockedIds.has(post.user_id)) notFound();
+
   // 댓글 조회
   const { data: commentsData } = await supabase
     .from("comments")
     .select("*, profiles(display_name, avatar_url)")
     .eq("post_id", postId)
+    .eq("is_hidden", false)
     .order("created_at", { ascending: true });
 
-  const comments: CommentWithProfile[] = (commentsData ?? []) as unknown as CommentWithProfile[];
-
-  // 현재 사용자 확인
-  const { data: { user } } = await supabase.auth.getUser();
+  const comments: CommentWithProfile[] = filterBlocked(
+    (commentsData ?? []) as unknown as CommentWithProfile[],
+    blockedIds
+  );
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -93,9 +101,17 @@ export default async function PostDetailPage({ params }: PageProps) {
 
         {/* 게시글 헤더 */}
         <div className="mb-8">
-          <h1 className="text-display-sm font-bold text-ink mb-4">
-            {post.title}
-          </h1>
+          <div className="flex items-start justify-between gap-2">
+            <h1 className="text-display-sm font-bold text-ink mb-4">
+              {post.title}
+            </h1>
+            <ReportBlockMenu
+              targetType="post"
+              targetId={post.id}
+              authorId={post.user_id}
+              currentUserId={user?.id ?? null}
+            />
+          </div>
           <div className="flex items-center gap-4 text-sm text-muted">
             <span>{post.user_id === null ? "탈퇴한 회원" : (post.profiles?.display_name ?? "익명")}</span>
             <span>{new Date(post.created_at).toLocaleDateString("ko-KR")}</span>
@@ -137,6 +153,14 @@ export default async function PostDetailPage({ params }: PageProps) {
                     </span>
                     <span className="text-xs text-muted">
                       {new Date(comment.created_at).toLocaleDateString("ko-KR")}
+                    </span>
+                    <span className="ml-auto">
+                      <ReportBlockMenu
+                        targetType="comment"
+                        targetId={comment.id}
+                        authorId={comment.user_id}
+                        currentUserId={user?.id ?? null}
+                      />
                     </span>
                   </div>
                   <p className="text-sm text-body leading-relaxed whitespace-pre-wrap">

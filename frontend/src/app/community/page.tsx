@@ -1,9 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
+import { ReportBlockMenu } from "@/components/community/ReportBlockMenu";
+import { filterBlocked, getBlockedIds } from "@/lib/moderation";
 import type { Post } from "@/types";
 
-export const revalidate = 30;
+// 사용자별 차단 필터를 적용하므로 항상 동적 렌더링
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "커뮤니티",
@@ -44,10 +47,14 @@ export default async function CommunityPage({ searchParams }: PageProps) {
   }
 
   const { data: postsData } = await query;
-  const posts: PostWithProfile[] = (postsData ?? []) as unknown as PostWithProfile[];
 
-  // 현재 사용자 확인 (글쓰기 버튼 표시용)
+  // 현재 사용자 확인 (글쓰기 버튼·차단 필터용)
   const { data: { user } } = await supabase.auth.getUser();
+  const blockedIds = await getBlockedIds(supabase, user?.id);
+  const posts: PostWithProfile[] = filterBlocked(
+    (postsData ?? []) as unknown as PostWithProfile[],
+    blockedIds
+  );
 
   return (
     <main className="bg-canvas min-h-screen">
@@ -105,10 +112,13 @@ export default async function CommunityPage({ searchParams }: PageProps) {
         ) : (
           <div className="divide-y divide-hairline border border-hairline rounded-xl overflow-hidden">
             {posts.map((post) => (
-              <Link
+              <div
                 key={post.id}
+                className="flex items-start bg-canvas hover:bg-surface-soft transition-colors"
+              >
+              <Link
                 href={`/community/${post.id}`}
-                className="flex items-start gap-4 px-5 py-4 bg-canvas hover:bg-surface-soft transition-colors"
+                className="flex flex-1 min-w-0 items-start gap-4 pl-5 py-4"
               >
                 {/* 게시판 배지 */}
                 <span
@@ -148,6 +158,15 @@ export default async function CommunityPage({ searchParams }: PageProps) {
                   </div>
                 </div>
               </Link>
+              <div className="pr-2 pt-2 shrink-0">
+                <ReportBlockMenu
+                  targetType="post"
+                  targetId={post.id}
+                  authorId={post.user_id}
+                  currentUserId={user?.id ?? null}
+                />
+              </div>
+              </div>
             ))}
           </div>
         )}
