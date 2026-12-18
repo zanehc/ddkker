@@ -145,6 +145,15 @@ if (existsSync(manifestPath)) {
       '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
     );
   }
+  // 알림 아이콘·색(scripts/render-notification-icon.mjs 가 만든 리소스). 없으면 런처 아이콘이 흰 동그라미로 보인다.
+  if (existsSync(join(root, 'android/app/src/main/res/drawable-xxhdpi/ic_stat_notify.png')) && !xml.includes('default_notification_icon')) {
+    xml = xml.replace(
+      '    </application>',
+      '        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notify" />\n' +
+        '        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_accent" />\n' +
+        '    </application>'
+    );
+  }
   write(manifestPath, xml);
 
   const gradlePath = join(root, 'android/app/build.gradle');
