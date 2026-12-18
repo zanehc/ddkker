@@ -6,6 +6,7 @@ import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { Footer } from "@/components/layout/Footer";
 import { isNativeAppRequest } from "@/lib/server/app-context";
 import { NativeRuntime } from "@/components/native/NativeRuntime";
+import { BootSplash } from "@/components/native/BootSplash";
 
 const hakgyoan = localFont({
   src: [
@@ -66,6 +67,7 @@ export default function RootLayout({
         {!isApp && <Footer isApp={isApp} />}
         <BottomTabBar />
         {isApp && <NativeRuntime />}
+        {isApp && <BootSplash />}
       </body>
     </html>
   );
