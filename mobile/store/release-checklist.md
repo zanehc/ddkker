@@ -1,0 +1,59 @@
+# 출시 체크리스트 (1.0.0)
+
+상태: ✅ 끝남 · ⏳ 진행 중 · ⬜ 남음. 날짜는 한국 시간.
+
+## 0. 준비 (끝난 것)
+
+- ✅ 웹 운영 배포 — main `38b5e79` (2026-12-18). 되돌릴 때는 Vercel 의 이전 배포 `dpl_2jtUFvM9ECR9dWazNX1RSvTV3igr`(2026-07-23)로 롤백
+- ✅ 운영 DB 마이그레이션 008(썸네일)·010·011·012 (적용 전 백업: `.superpowers/backup-2026-12-18/`, 개인정보 포함·git 제외)
+- ✅ Supabase 인증: 앱 복귀 주소 `com.ddkker.app://auth-callback`, 계정 수동 연결, Apple 로그인(클라이언트 ID `com.ddkker.app`)
+- ✅ Firebase: 프로젝트 `project-95d75b07-4c0f-47f2-a50`, Android·iOS 앱 등록, APNs 키 `N2J7NTD43B` 업로드(개발·운영)
+- ✅ 푸시 서버 인증: Google Cloud 워크로드 아이덴티티 풀 `vercel`/공급자 `vercel`(Vercel 운영 환경만 허용) + Vercel 환경변수 `GCP_*`
+- ✅ 심사용 데모 계정 `review@ddkker.com` (비밀번호: `mobile/store/secrets/review-account.txt`, git 제외) — `바이브코딩 실무응용` 만료 없이 부여
+- ✅ Android 서명 빌드 `mobile/android/app/build/outputs/bundle/release/app-release.aab` (versionCode 1)
+- ✅ iOS 서명 빌드 `mobile/build/export/App.ipa` (1.0.0 build 1, App Store 배포용, 푸시·Apple 로그인 권한 포함)
+- ✅ 스토어 문안 `listing.md`, 심사 메모 `review-notes.md`, 개인정보 신고 `privacy-labels.md`, 스크린샷·그래픽(임시 — 콘텐츠를 채운 뒤 다시 생성)
+
+## 1. 제출 전에 채울 것 (운영자)
+
+- ⬜ **강의 콘텐츠** — `review-notes.md` 맨 위 참고. 지금은 볼 수 있는 레슨이 0개라 제출하면 반려된다
+- ⬜ 업로드 키 백업: `~/keys/ddkker-upload.jks` 와 `mobile/android/keystore.properties` 를 안전한 곳에 복사
+- ⬜ 개인정보처리방침·이용약관 개정 문구 확인(2026-12-18 개정분: 앱 수집 항목, 알림 발송 위탁, 커뮤니티 신고 처리)
+- ⬜ (선택) 카카오 로그인: Vercel 환경변수 `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET`. 없으면 카카오 버튼이 숨겨진다
+- ⬜ Apple 로그인 탈퇴 연동: Apple 개발자 포털 → Keys → Sign in with Apple 키 발급(`com.ddkker.app`) →
+  Vercel 환경변수 `APPLE_TEAM_ID=H5WZ94S364`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`(.p8 내용), `APPLE_CLIENT_ID=com.ddkker.app`.
+  없으면 Apple 계정으로 가입한 사용자가 탈퇴할 때 Apple 쪽 연결 해제가 되지 않는다(가이드라인 5.1.1(v) 요구)
+- ⬜ Supabase Apple 공급자: 네이티브 로그인만 쓰므로 클라이언트 ID 만으로 동작. 웹에서 Apple 로그인을 열려면 서비스 ID·비밀키 추가
+
+## 2. App Store (Apple ID 로그인 필요)
+
+- ⬜ App Store Connect → 앱 → 새로운 앱: 플랫폼 iOS, 이름 `딸깍테크닉`, 기본 언어 한국어, 번들 ID `com.ddkker.app`, SKU `ddkker-ios`
+- ⬜ 빌드 올리기: `mobile/store/ExportOptions.plist` 의 destination 을 `upload` 로 바꿔 README 의 내보내기 명령 실행(또는 Transporter 로 `App.ipa`)
+- ⬜ 앱 정보: 카테고리 교육, 콘텐츠 권한(제3자 콘텐츠 없음), 연령 등급 설문(사용자 제작 콘텐츠 있음)
+- ⬜ 가격 및 사용 가능 여부: 무료, 대한민국
+- ⬜ 앱 개인정보 보호: `privacy-labels.md` 대로. 개인정보 처리방침 URL `https://www.ddkker.com/privacy`
+- ⬜ 버전 1.0.0: 부제·홍보 문구·설명·키워드(`listing.md`), 지원 URL `https://www.ddkker.com/faq`, 스크린샷 6.9"·6.3"
+- ⬜ 앱 심사 정보: 데모 계정, 연락처, 메모(`review-notes.md` 영문), 시연 영상
+- ⬜ 수출 규정: 표준 암호화만 사용(HTTPS) → 면제
+- ⬜ TestFlight 내부 테스트로 실기기 확인(`qa-1.0.0.md` 의 실기기 항목) → 심사 제출
+- 제출일: ____ / 결과: ____
+
+## 3. Google Play (개발자 계정 CHKOMI)
+
+- ⬜ 앱 만들기: 이름 `딸깍테크닉`, 기본 언어 한국어, 앱, 무료
+- ⬜ 앱 콘텐츠: 개인정보처리방침 URL, 앱 액세스 권한(데모 계정), 광고 없음, 콘텐츠 등급, 타겟층(만 13세 이상), 데이터 보안(`privacy-labels.md`), 계정 삭제 URL `https://www.ddkker.com/account-deletion`
+- ⬜ 스토어 등록정보: 짧은 설명·자세한 설명(`listing.md`), 아이콘 512, 그래픽 1024×500, 휴대전화 스크린샷
+- ⬜ 내부 테스트에 `app-release.aab` 업로드 → 설치 확인
+- ⬜ 비공개 테스트 트랙: **테스터 15명 이상**(12명 이상이 14일 연속 참여해야 프로덕션 신청 가능) — 테스터 이메일 필요
+- ⬜ Play 앱 서명의 SHA-1·SHA-256 을 Firebase Android 앱에 추가(Google 로그인용은 아님 — FCM 은 없어도 동작)
+- 비공개 테스트 시작일: ____ / 14일 되는 날: ____ / 프로덕션 신청일: ____
+
+## 4. 출시 뒤
+
+- ⬜ 웹 Footer·홈에 스토어 배지(웹에서만 노출)
+- ⬜ 1.1 후보: Universal Links·App Links 로 로그인 복귀 전환, Android 알림 아이콘, 인앱결제 검토
+
+## 다시 올릴 때
+
+`mobile/app.config.json` 의 `build` +1 → `npm run sync` → 두 빌드 다시. 웹만 고치면 되는 반려는 웹 배포만 하고 재제출한다.
+반려 사유와 조치는 `review-log.md` 에 적는다.
