@@ -17,7 +17,7 @@
 
 ## 1. 제출 전에 채울 것 (운영자)
 
-- ⬜ **강의 콘텐츠** — `review-notes.md` 맨 위 참고. 지금은 볼 수 있는 레슨이 0개다. Play 비공개 테스트 검토는 이 상태로 전송했고(반려되면 콘텐츠를 채운 뒤 재전송), App Store 제출과 Play 프로덕션 신청 전에는 반드시 채운다. 앱은 웹을 그대로 보여 주므로 콘텐츠는 빌드를 다시 올리지 않고 관리자 화면에서 채우면 된다
+- ⬜ **강의 콘텐츠** — `review-notes.md` 맨 위 참고. 지금은 볼 수 있는 레슨이 0개다. Play 비공개 테스트 검토(2026-12-18)와 App Store 심사(2026-12-19)는 이 상태로 제출했다(반려되면 콘텐츠를 채운 뒤 다시 제출). App Store 는 수동 출시로 두었으니 승인되더라도 콘텐츠를 채운 뒤 공개하고, Play 프로덕션 신청 전에는 반드시 채운다. 앱은 웹을 그대로 보여 주므로 콘텐츠는 빌드를 다시 올리지 않고 관리자 화면에서 채우면 된다
 - ⬜ 업로드 키 백업: `~/keys/ddkker-upload.jks` 와 `mobile/android/keystore.properties` 를 안전한 곳에 복사
 - ⬜ 개인정보처리방침·이용약관 개정 문구 확인(2026-12-18 개정분: 앱 수집 항목, 알림 발송 위탁, 커뮤니티 신고 처리)
 - ⬜ (선택) 카카오 로그인: Vercel 환경변수 `KAKAO_CLIENT_ID`·`KAKAO_CLIENT_SECRET`. 없으면 카카오 버튼이 숨겨진다
@@ -26,19 +26,24 @@
   없으면 Apple 계정으로 가입한 사용자가 탈퇴할 때 Apple 쪽 연결 해제가 되지 않는다(가이드라인 5.1.1(v) 요구)
 - ⬜ Supabase Apple 공급자: 네이티브 로그인만 쓰므로 클라이언트 ID 만으로 동작. 웹에서 Apple 로그인을 열려면 서비스 ID·비밀키 추가
 
-## 2. App Store (남은 항목은 App Store Connect 웹 로그인 필요)
+## 2. App Store (심사 제출 완료 — 결과 대기)
 
 - ✅ 앱 레코드 생성 (2026-12-18) — Xcode Organizer 의 배포 과정에서 만들었다. 앱 ID `6849153195`, 번들 ID `com.ddkker.app`, 기본 언어 한국어, SKU `com.ddkker.app`
-  - ⬜ **이름이 임시로 `ddkker` 다.** App Store Connect → 앱 정보 → 이름을 `딸깍테크닉` 으로 바꾼다(Xcode 가 한글 이름을 그대로 보내지 못해 영문으로 만들었다. 이름이 이미 쓰이고 있으면 `딸깍테크닉 - 바이브코딩 강의` 처럼 덧붙인다)
-- ✅ 빌드 `1.0.0 (1)` 업로드 (2026-12-18 22:33) — `xcodebuild -exportArchive … -exportOptionsPlist build/UploadOptions.plist`(destination `upload`). 처리 후 TestFlight 에 나타난다
-- ⬜ 앱 정보: 카테고리 교육, 콘텐츠 권한(제3자 콘텐츠 없음), 연령 등급 설문(사용자 제작 콘텐츠 있음)
-- ⬜ 가격 및 사용 가능 여부: 무료, 대한민국
-- ⬜ 앱 개인정보 보호: `privacy-labels.md` 대로. 개인정보 처리방침 URL `https://www.ddkker.com/privacy`
-- ⬜ 버전 1.0.0: 부제·홍보 문구·설명·키워드(`listing.md`), 지원 URL `https://www.ddkker.com/faq`, 스크린샷 6.9"·6.3"
-- ⬜ 앱 심사 정보: 데모 계정, 연락처, 메모(`review-notes.md` 영문), 시연 영상
-- ⬜ 수출 규정: 표준 암호화만 사용(HTTPS) → 면제
-- ⬜ TestFlight 내부 테스트로 실기기 확인(`qa-1.0.0.md` 의 실기기 항목) → 심사 제출
-- 제출일: ____ / 결과: ____
+- ✅ 이름 `딸깍테크닉`, 부제 `AI와 대화로 배우는 바이브코딩` (2026-12-19, 임시 이름 `ddkker` 에서 변경)
+- ✅ 빌드 `1.0.0 (1)` 업로드 (2026-12-18 22:33) — `xcodebuild -exportArchive … -exportOptionsPlist build/UploadOptions.plist`(destination `upload`)
+- ✅ 앱 정보: 카테고리 교육, 콘텐츠 권한(제3자 콘텐츠 없음)
+- ✅ 연령 등급: 설문은 사용자 생성 콘텐츠만 "예"(계산값 4+). 이용약관이 만 14세 미만 가입을 막으므로 **16+ 로 재정의**했다(13+ 는 약관보다 낮아서 쓰지 않음)
+- ✅ 가격 및 사용 가능 여부: 무료, 대한민국만. Apple Silicon Mac·Apple Vision Pro 배포는 껐다(확인해 본 적이 없는 환경)
+- ✅ 앱 개인정보 보호: `privacy-labels.md` 표대로 9종(모두 "앱 기능", 신원에 연결됨, 추적 안 함) 게시. 처리방침 URL `https://www.ddkker.com/privacy`, 개인정보 선택 사항 URL `https://www.ddkker.com/account-deletion`
+- ✅ 버전 1.0.0: 홍보 문구·설명·키워드(`listing.md`), 지원 URL `https://www.ddkker.com/faq`, 마케팅 URL, 저작권 `2026 베리윤`, 스크린샷 6.3" 5장(임시본)
+  - 6.9" 는 올리지 않았다. 지금 App Store Connect 는 6.3"(Dynamic Island 중형) 한 벌을 모든 iPhone 크기에 쓴다. 따로 올리려면 "미디어 관리에서 모든 크기 보기"
+- ✅ 앱 심사 정보: 데모 계정, 연락처(사이트 하단 사업자 정보), 메모(`review-notes.md` 영문 1–10번). 시연 영상은 첨부하지 않았다
+- ✅ 수출 규정: 빌드의 `ITSAppUsesNonExemptEncryption=false` 로 면제 처리됨(따로 묻지 않음)
+- ✅ 출시 방식: **수동으로 버전 출시** — 승인돼도 자동으로 공개되지 않는다. 콘텐츠를 채운 뒤 버전 페이지에서 "이 버전 출시"를 누른다
+- ✅ **심사 제출 (2026-12-19 15시경)** — 앱 심사 → 상태 "심사 대기 중"(보통 48시간 이내, 결과는 이메일)
+  - 볼 수 있는 레슨이 없는 상태로 제출했다(메모 10번에 그대로 적음). 2.1·4.2 로 반려되면 콘텐츠를 채우고, 스크린샷을 다시 만든 뒤, 앱 심사 화면에서 답장과 함께 다시 제출한다
+- ⬜ TestFlight 실기기 확인(`qa-1.0.0.md` 의 실기기 항목) — 제출 전에 하지 못했다
+- 제출일: 2026-12-19 / 결과: ____
 
 ## 3. Google Play (개발자 계정 CHKOMI)
 
