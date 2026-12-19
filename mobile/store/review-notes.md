@@ -8,7 +8,8 @@
 - 무료 강의 4개를 포함한 6개 강의는 레슨이 0개다.
 - 커뮤니티 글 0건, 자료 0건.
 
-이 상태로 제출하면 App Store 2.1(미완성·자리표시 콘텐츠)과 4.2(최소 기능)로 반려될 가능성이 높고,
+**2026-12-19 에 이 상태로 App Store 심사에 제출했다**(메모 10번에 콘텐츠 상태를 그대로 적음, 출시는 수동).
+이 상태로는 App Store 2.1(미완성·자리표시 콘텐츠)과 4.2(최소 기능)로 반려될 가능성이 높고,
 아래 메모의 1·3번("영상 강의를 본다", "데모 계정이 가진 강의를 열어 볼 수 있다")이 사실이 아니게 된다.
 제출 전에 최소한 다음을 채운다(관리자 화면 `/admin/lessons`):
 
@@ -22,9 +23,9 @@
 
 - **Sign-In Information**: 사용자 이름 `review@ddkker.com` / 비밀번호 `<콘솔 참고 — 문서에 적지 않는다>`
   - 로그인 화면의 **이메일·비밀번호 칸**에 넣는다(Apple·Google 버튼이 아님).
-  - 이 계정에는 유료 강의 한 개가 만료 없이 들어 있다. **심사가 끝날 때까지 지우지 않는다.**
+  - 이 계정에는 유료 강의 5개가 모두 만료 없이 들어 있다. **심사가 끝날 때까지 지우지 않는다.**
 - **Contact**: 사이트 하단 사업자 정보의 이름·전화번호·이메일
-- **Attachment**: 실기기 화면 녹화(로그인 → 무료 강의 → 커뮤니티 신고·차단 → 마이페이지 회원 탈퇴 화면)
+- **Attachment**: 실기기 화면 녹화(로그인 → 무료 강의 → 커뮤니티 신고·차단 → 마이페이지 회원 탈퇴 화면) — 1.0.0 첫 제출에는 첨부하지 않았다
 - **Notes** 칸에 아래 영문을 붙인다.
 
 ```
@@ -63,7 +64,12 @@ Vercel (hosting), Supabase (authentication and database), Google Firebase Cloud 
 
 9. REGION
 Distributed in South Korea only. The interface is in Korean.
+
+10. CONTENT STATUS
+This is the first release. Lesson videos are being published course by course. At the time of submission the course and lesson lists are in place, but individual lessons show "준비중" (in preparation) until their video is published. Published lessons appear in the app without an app update.
 ```
+
+10번은 2026-12-19 제출 때 레슨이 비어 있어서 넣은 항목이다. 레슨을 채운 뒤 다시 제출할 때는 10번을 지운다.
 
 ## Google Play — 앱 액세스 권한(로그인 정보)
 
