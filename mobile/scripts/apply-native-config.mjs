@@ -44,13 +44,17 @@ if (existsSync(plistPath)) {
   // 표준 암호화(HTTPS)만 쓴다 — 올릴 때마다 묻는 수출 규정 질문을 건너뛴다.
   setKey('ITSAppUsesNonExemptEncryption', '<false/>');
   setKey('CFBundleDevelopmentRegion', '<string>ko</string>');
-  // 화면은 세로 고정이다(AppDelegate 가 앱 창을 세로로 묶는다).
+  // 아이폰: 화면은 세로 고정이다(AppDelegate 가 앱 창을 세로로 묶는다).
   // 가로 방향을 남겨 두는 이유: 강의 영상을 전체 화면으로 볼 때만 가로로 돌릴 수 있게.
   setKey(
     'UISupportedInterfaceOrientations',
     '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t\t<string>UIInterfaceOrientationLandscapeLeft</string>\n\t\t<string>UIInterfaceOrientationLandscapeRight</string>\n\t</array>'
   );
-  removeKey('UISupportedInterfaceOrientations~ipad'); // iPhone 전용
+  // 아이패드: 모든 방향 지원(분할 화면도 네 방향이 다 있어야 한다). AppDelegate 도 아이패드는 고정하지 않는다.
+  setKey(
+    'UISupportedInterfaceOrientations~ipad',
+    '<array>\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t\t<string>UIInterfaceOrientationPortraitUpsideDown</string>\n\t\t<string>UIInterfaceOrientationLandscapeLeft</string>\n\t\t<string>UIInterfaceOrientationLandscapeRight</string>\n\t</array>'
+  );
   // 푸시를 받았을 때 백그라운드에서 깨어날 수 있게
   setKey('UIBackgroundModes', '<array>\n\t\t<string>remote-notification</string>\n\t</array>');
   write(plistPath, plist);
@@ -74,7 +78,8 @@ if (existsSync(plistPath)) {
 
   const pbxPath = join(root, 'ios/App/App.xcodeproj/project.pbxproj');
   let pbx = readFileSync(pbxPath, 'utf8');
-  pbx = pbx.replace(/TARGETED_DEVICE_FAMILY = "[^"]*";/g, 'TARGETED_DEVICE_FAMILY = 1;').replace(/TARGETED_DEVICE_FAMILY = [^;]*;/g, 'TARGETED_DEVICE_FAMILY = 1;');
+  // 아이폰 + 아이패드(1,2). 한 번 아이패드를 지원해 출시하면 다시 뺄 수 없다.
+  pbx = pbx.replace(/TARGETED_DEVICE_FAMILY = [^;]*;/g, 'TARGETED_DEVICE_FAMILY = "1,2";');
   pbx = pbx.replace(/MARKETING_VERSION = [^;]*;/g, `MARKETING_VERSION = ${VERSION};`);
   pbx = pbx.replace(/CURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${BUILD};`);
   // 앱 타깃 빌드 설정(= CODE_SIGN_STYLE 이 있는 블록)에만 팀·entitlements 를 넣는다.
@@ -134,7 +139,8 @@ if (existsSync(manifestPath)) {
     // 첫 번째 <activity> (MainActivity) 의 닫는 태그 앞에 넣는다.
     xml = xml.replace(/(\n\s*<\/activity>)/, `\n${filter.replace(/\n$/, '')}$1`);
   }
-  // 세로 고정(전체 화면 영상만 MainActivity 가 잠깐 풀어 준다)
+  // 휴대폰 세로 고정(전체 화면 영상만 MainActivity 가 잠깐 풀어 준다).
+  // 태블릿은 MainActivity 가 res/values-sw600dp 의 lock_portrait=false 를 보고 고정을 푼다.
   if (!xml.includes('android:screenOrientation=')) {
     xml = xml.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"');
   }

@@ -1,7 +1,7 @@
 {
   "name": "ddkker-mobile",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "딸깍테크닉 iOS·Android 앱 (Capacitor 껍데기 — 화면은 ddkker.com 을 띄운다)",
   "scripts": {
     "sync": "cap sync && node scripts/apply-native-config.mjs",
