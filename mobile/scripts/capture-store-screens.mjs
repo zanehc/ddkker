@@ -9,7 +9,8 @@
  *   또는 환경 변수 DEMO_EMAIL / DEMO_PASSWORD 에서 읽는다.
  * - 화면 위에 store/listing.md 의 한 줄 문구를 얹어 스토어 규격 크기로 내보낸다.
  *
- * 환경 변수: BASE(기본 https://www.ddkker.com), LESSON_PATH(재생 가능한 레슨 경로. 주면 3번 화면을 레슨으로 찍는다)
+ * 환경 변수: BASE(기본 https://www.ddkker.com), LESSON_PATH(재생 가능한 레슨 경로. 주면 3번 화면을 레슨으로 찍는다),
+ *   ONLY(쉼표로 구분한 규격 폴더 이름. 예: ONLY=ios-13 — 그 규격만 찍고 Play 그래픽은 건너뛴다)
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -34,10 +35,13 @@ const TARGETS = [
   { dir: 'ios-6.9', width: 1320, height: 2868, css: [440, 956], dpr: 3, ua: 'iphone' },
   { dir: 'ios-6.3', width: 1206, height: 2622, css: [402, 874], dpr: 3, ua: 'iphone' },
   { dir: 'android', width: 1080, height: 1920, css: [360, 640], dpr: 3, ua: 'android' },
-];
+  // 아이패드 13"(iPad Pro M4/M5) 세로. 앱 웹뷰는 아이패드에서 데스크톱(Mac) UA 로 사이트를 연다.
+  { dir: 'ios-13', width: 2064, height: 2752, css: [1032, 1376], dpr: 2, ua: 'ipad', mobile: false, captionScale: 0.6 },
+].filter((t) => !process.env.ONLY || process.env.ONLY.split(',').includes(t.dir));
 
 const UAS = {
   iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' + UA_SUFFIX,
+  ipad: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)' + UA_SUFFIX,
   android: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' + UA_SUFFIX,
 };
 
@@ -84,18 +88,18 @@ function demoAccount() {
 const PRICE = /[0-9][0-9,]{2,}\s*원|₩|구매하기|결제하기/;
 
 /** 문구 + 화면을 스토어 규격 한 장으로 합친다. */
-function composeHtml({ width, height, caption, shotUrl }) {
-  const captionH = Math.round(height * 0.17);
+function composeHtml({ width, height, caption, shotUrl, captionScale = 1 }) {
+  const captionH = Math.round(height * 0.17 * (captionScale < 1 ? 0.8 : 1));
   const gap = Math.round(height * 0.02);
   const shotH = height - captionH - gap;
   const scale = shotH / height;
   const shotW = Math.round(width * scale);
-  const radius = Math.round(width * 0.05);
+  const radius = Math.round(width * 0.05 * captionScale);
   return `<!doctype html><html><head><meta charset="utf-8"><style>
     @font-face { font-family: Brand; src: url('${FONT}'); }
     html, body { margin: 0; width: ${width}px; height: ${height}px; background: ${CREAM}; overflow: hidden; }
     .cap { height: ${captionH}px; display: flex; align-items: center; justify-content: center; padding: 0 ${Math.round(width * 0.07)}px;
-      font-family: Brand, sans-serif; font-size: ${Math.round(width * 0.062)}px; line-height: 1.3; color: ${INK}; text-align: center; word-break: keep-all; }
+      font-family: Brand, sans-serif; font-size: ${Math.round(width * 0.062 * captionScale)}px; line-height: 1.3; color: ${INK}; text-align: center; word-break: keep-all; }
     .cap b { color: ${PRIMARY}; font-weight: inherit; }
     .shot { width: ${shotW}px; height: ${shotH + radius}px; margin: 0 auto; border-radius: ${radius}px ${radius}px 0 0; overflow: hidden;
       box-shadow: 0 0 0 ${Math.max(2, Math.round(width * 0.004))}px rgba(20,20,19,.10), 0 ${Math.round(width * 0.02)}px ${Math.round(width * 0.07)}px rgba(20,20,19,.16); background: #fff; }
@@ -141,7 +145,7 @@ try {
     const ctx = await browser.createBrowserContext();
     const page = await ctx.newPage();
     await page.setUserAgent(UAS[t.ua]);
-    await page.setViewport({ width: t.css[0], height: t.css[1], deviceScaleFactor: t.dpr, isMobile: true, hasTouch: true });
+    await page.setViewport({ width: t.css[0], height: t.css[1], deviceScaleFactor: t.dpr, isMobile: t.mobile ?? true, hasTouch: true });
 
     await page.goto(BASE + '/auth/login', { waitUntil: 'networkidle2' });
     await page.type('input[type=email]', account.email);
@@ -161,7 +165,7 @@ try {
       await page.screenshot({ path: raw, type: 'png' });
 
       const out = join(outDir, `${s.name}.png`);
-      await renderHtml(browser, composeHtml({ width: t.width, height: t.height, caption: s.caption, shotUrl: pathToFileURL(raw).href }), t.width, t.height, out);
+      await renderHtml(browser, composeHtml({ width: t.width, height: t.height, caption: s.caption, shotUrl: pathToFileURL(raw).href, captionScale: t.captionScale }), t.width, t.height, out);
       await assertSize(out, t.width, t.height);
       console.log('만듦:', out.replace(root + '/', ''));
     }
@@ -169,6 +173,7 @@ try {
   }
 
   // Play 그래픽 ------------------------------------------------------------------
+  if (!process.env.ONLY) {
   const gfx = join(root, 'store/graphics');
   mkdirSync(gfx, { recursive: true });
   const iconOut = join(gfx, 'play-icon-512.png');
@@ -194,6 +199,7 @@ try {
   );
   await assertSize(featureOut, 1024, 500);
   console.log('만듦: store/graphics/play-feature-1024x500.png');
+  }
 } finally {
   await browser.close();
 }
