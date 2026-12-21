@@ -35,7 +35,8 @@ ddkker (딸깍테크닉) is a Korean-language learning app for "vibe coding": bu
 2. HOW TO SIGN IN
 - Use the demo account from the Sign-In Information fields in the EMAIL and PASSWORD boxes at the top of the login screen (not the Apple or Google buttons).
 - Sign in with Apple, Google and email are available. If you sign in with your own Apple ID you get a new, empty account: free courses and the community work immediately.
-- Bottom tabs: 홈 (Home), 강의 (Courses), 내 강의실 (My classroom), 커뮤니티 (Community), 마이 (My page).
+- iPhone: bottom tabs 홈 (Home), 강의 (Courses), 내 강의실 (My classroom), 커뮤니티 (Community), 마이 (My page).
+- iPad: the same sections are in the menu at the top of the screen (tablet layout).
 
 3. NO PURCHASES IN THE APP
 - The app has no in-app purchase and sells nothing. No prices, purchase buttons or links to an external purchase flow are shown in the app.
@@ -54,7 +55,7 @@ The community board and lesson comments are written by users.
 - Contact details are published in the app footer and at https://www.ddkker.com/faq.
 
 6. NATIVE FEATURES (4.2)
-The app is built with Capacitor and loads our service at https://www.ddkker.com. Beyond the website it provides: push notifications (replies to your posts, status of your request, announcements), Sign in with Apple, an offline screen with retry, the system share sheet, full-screen landscape video with portrait UI, Android back-button handling, and sign-in through the system browser that returns to the app.
+The app is built with Capacitor and loads our service at https://www.ddkker.com. Beyond the website it provides: push notifications (replies to your posts, status of your request, announcements), Sign in with Apple, an offline screen with retry, the system share sheet, on iPhone a portrait UI with full-screen landscape video, on iPad all orientations and Split View, Android back-button handling, and sign-in through the system browser that returns to the app.
 
 7. PUSH NOTIFICATIONS
 Permission is requested only after sign-in. Notifications are optional and the app works without them.
@@ -66,7 +67,7 @@ Vercel (hosting), Supabase (authentication and database), Google Firebase Cloud 
 Distributed in South Korea only. The interface is in Korean.
 
 10. CONTENT STATUS
-This is the first release. Lesson videos are being published course by course. At the time of submission the course and lesson lists are in place, but individual lessons show "준비중" (in preparation) until their video is published. Published lessons appear in the app without an app update.
+Version 1.0.1 adds iPad support (all orientations). Lesson videos are being published course by course. At the time of submission the course and lesson lists are in place, but individual lessons show "준비중" (in preparation) until their video is published. Published lessons appear in the app without an app update.
 ```
 
 10번은 2026-12-19 제출 때 레슨이 비어 있어서 넣은 항목이다. 레슨을 채운 뒤 다시 제출할 때는 10번을 지운다.
