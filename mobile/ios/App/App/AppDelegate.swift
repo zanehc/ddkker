@@ -11,8 +11,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
-    /// 앱 화면은 세로 고정. 강의 영상을 전체 화면으로 볼 때(웹뷰가 따로 띄우는 창)만 가로를 허용한다.
+    /// 아이패드: 모든 방향(가로·세로)을 지원한다. 사이트가 화면 폭에 맞춰 태블릿·데스크톱 배치로 바뀐다.
+    /// 아이폰: 앱 화면은 세로 고정. 강의 영상을 전체 화면으로 볼 때(웹뷰가 따로 띄우는 창)만 가로를 허용한다.
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return .all
+        }
         if let root = window?.rootViewController, !(root is CAPBridgeViewController) {
             return .allButUpsideDown
         }

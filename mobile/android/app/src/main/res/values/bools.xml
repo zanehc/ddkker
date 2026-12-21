@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 휴대폰: 앱 화면은 세로 고정(강의 영상 전체 화면만 가로 허용). MainActivity 가 읽는다. -->
+    <bool name="lock_portrait">true</bool>
+</resources>
